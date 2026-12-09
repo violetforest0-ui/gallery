@@ -222,6 +222,19 @@ textarea{min-height:110px;resize:vertical}
 .err{color:var(--danger);margin:0;font-size:14px}
 .foot{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.mem-list{display:flex;flex-direction:column;gap:6px}
+.mem-row{display:flex;align-items:center;gap:6px}
+.mem-row .mem-no{width:72px;flex:none}
+.mem-row .mem-name{flex:1 1 auto;min-width:0}
+.mem-row span{font-size:14px;flex:none}
+.mem-row .btn{flex:none;white-space:nowrap}
+.grp-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.grp-row select{width:auto;min-width:64px;padding:6px 8px}
+.grp-row span{font-size:14px;margin-right:6px}
+.draft-note{margin:0;font-size:12.5px;color:var(--muted)}
+.draft-note.restored{color:var(--accent);font-weight:500}
+.draft-note button{border:0;background:none;color:var(--accent);text-decoration:underline;padding:0;margin-left:8px;font-size:12.5px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100% - 32px);text-align:center}
 .savebar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 14px}
 .save-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 280px}
 .save-state{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
@@ -414,8 +427,18 @@ textarea{min-height:110px;resize:vertical}
     <h2 id="exFormTitle">새 전시 만들기</h2>
     <div class="grid2">
       <div class="field span2"><label for="x-title">전시명 *</label><input id="x-title" maxlength="60" placeholder="예: 빛을 그린 사람들"></div>
-      <div class="field"><label for="x-group">이름 또는 모둠 *</label><input id="x-group" maxlength="30" placeholder="예: 김OO 또는 3모둠"></div>
-      <div class="field"><label for="x-members">참여 학생</label><input id="x-members" maxlength="120" placeholder="예: 김OO, 이OO, 박OO"></div>
+      <fieldset class="field span2"><legend>학년 · 반 · 모둠 *</legend>
+        <div class="grp-row">
+          <select id="x-grade" aria-label="학년"></select><span>학년</span>
+          <select id="x-class" aria-label="반"></select><span>반</span>
+          <select id="x-team" aria-label="모둠"></select><span>모둠</span>
+        </div>
+        <small>예: 1학년 2반 3모둠 → ‘1학년2반3모둠 기획전’으로 표시됩니다.</small>
+      </fieldset>
+      <fieldset class="field span2"><legend>참여 학생 (번호 · 이름)</legend>
+        <div id="x-memberRows" class="mem-list"></div>
+        <div><button type="button" class="btn sm" id="x-memberAdd">+ 학생 추가</button></div>
+      </fieldset>
       <div class="field span2"><label for="x-theme">주제 *</label><input id="x-theme" maxlength="120" placeholder="예: 르네상스부터 인상주의까지, 화가들은 빛을 어떻게 다루었나"><small>한 문장으로 적어 주세요. 전시명 아래에 크게 걸립니다.</small></div>
       <div class="field span2"><label for="x-intent">주제 의도</label><textarea id="x-intent" maxlength="2500" placeholder="왜 이 주제를 골랐는지, 관람객이 무엇을 느끼거나 알게 되길 바라는지, 작품을 어떤 순서와 구성으로 배치했는지 적어 주세요."></textarea></div>
       <fieldset class="field span2"><legend>전시장 크기</legend><div class="choices" id="x-sizes"></div></fieldset>
@@ -425,6 +448,7 @@ textarea{min-height:110px;resize:vertical}
       <div class="field"><label for="x-pin">편집 비밀번호 *</label><input id="x-pin" type="password" maxlength="40" autocomplete="new-password"><small>이 전시를 고칠 때마다 씁니다. 4자 이상, 다른 곳에 쓰는 비밀번호는 쓰지 마세요.</small></div>
       <div class="field"><label for="x-pin2">비밀번호 확인 *</label><input id="x-pin2" type="password" maxlength="40" autocomplete="new-password"></div>
     </div>
+    <p class="draft-note" id="exDraft" hidden></p>
     <p class="err" id="exFormErr" hidden></p>
     <div class="foot"><button type="button" class="btn" id="exCancel">취소</button><button type="submit" class="btn primary" id="exSave">만들기</button></div>
   </form>
@@ -439,9 +463,9 @@ textarea{min-height:110px;resize:vertical}
       <div class="drop" id="drop">
         <div class="ph" id="dropPh">🖼</div>
         <img id="dropImg" alt="선택한 작품 미리보기" hidden>
-        <div><div>이미지를 끌어 놓거나 눌러서 고르세요.</div><small style="color:var(--muted)">JPG·PNG. 올릴 때 자동으로 크기를 줄입니다.</small></div>
+        <div><div>이미지를 끌어 놓거나 눌러서 고르세요.</div><small style="color:var(--muted)">JPG·PNG 사진만 올릴 수 있어요. 올릴 때 자동으로 크기를 줄입니다.</small></div>
       </div>
-      <input type="file" id="f-image" accept="image/*" class="sr">
+      <input type="file" id="f-image" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="sr">
     </div>
     <div class="grid2">
       <div class="field"><label for="f-title">작품명 *</label><input id="f-title" maxlength="80" placeholder="예: 아테네 학당"></div>
@@ -455,6 +479,7 @@ textarea{min-height:110px;resize:vertical}
     </div>
     <div class="field"><label for="f-note">작품 해설</label><textarea id="f-note" maxlength="1200" placeholder="이 작품이 전시 주제와 어떻게 이어지는지, 눈여겨볼 점을 적어 주세요."></textarea></div>
     <div class="field"><label for="f-curator">큐레이터 (학생 이름)</label><input id="f-curator" maxlength="40" placeholder="예: 김OO"></div>
+    <p class="draft-note" id="workDraft" hidden></p>
     <p class="err" id="formErr" hidden></p>
     <div class="foot"><button type="button" class="btn" id="cancelBtn">취소</button><button type="submit" class="btn primary" id="saveBtn">전시하기</button></div>
   </form>
@@ -2276,15 +2301,124 @@ function refresh(){
     l.append(i, document.createTextNode(`${v.name} · ${v.note}`)); sz.append(l);
   });
 })();
+/* ---------- drafts: what a student is typing is kept on this device until it is saved ---------- */
+const DRAFT_PREFIX = 'gallery-draft:';
+const draftStore = {
+  get(k){ try{ return JSON.parse(localStorage.getItem(DRAFT_PREFIX + k) || 'null'); }catch(_){ return null; } },
+  set(k, v){ try{ localStorage.setItem(DRAFT_PREFIX + k, JSON.stringify(v)); return true; }catch(_){ return false; } },
+  del(k){ try{ localStorage.removeItem(DRAFT_PREFIX + k); }catch(_){} },
+};
+const EX_FIELDS = ['x-title', 'x-grade', 'x-class', 'x-team', 'x-theme', 'x-intent'];
+const WORK_FIELDS = ['f-title', 'f-artist', 'f-year', 'f-period', 'f-spot', 'f-order', 'f-medium', 'f-hcm', 'f-wcm', 'f-note', 'f-curator'];
+const readFields = ids => Object.fromEntries(ids.map(i => [i, $(i).value]));
+const writeFields = o => { for(const k in o) if($(k) && typeof o[k] === 'string') $(k).value = o[k]; };
+const exSize = () => (document.querySelector('input[name=x-size]:checked') || {}).value || 'm';
+const drafts = {ex:{key:null, base:'', timer:0}, work:{key:null, base:'', timer:0}};
+function exState(){ return {f:readFields(EX_FIELDS), size:exSize(), members:readMembers()}; }
+function workState(){ return {f:readFields(WORK_FIELDS), image: pendingImage ? {dataUrl:pendingImage.dataUrl, aspect:pendingImage.aspect} : null}; }
+function draftNote(id, text, restored, onClear){
+  const n = $(id); n.replaceChildren(); n.className = 'draft-note' + (restored ? ' restored' : '');
+  if(!text){ n.hidden = true; return; }
+  n.append(document.createTextNode(text));
+  if(onClear){ const b = el('button', null, '임시저장 지우고 처음부터'); b.type = 'button'; b.onclick = onClear; n.append(b); }
+  n.hidden = false;
+}
+function saveDraft(kind){
+  const d = drafts[kind]; if(!d.key) return;
+  clearTimeout(d.timer);
+  const st = kind === 'ex' ? exState() : workState();
+  const sig = JSON.stringify(st);
+  const noteId = kind === 'ex' ? 'exDraft' : 'workDraft';
+  if(sig === d.base){ draftStore.del(d.key); draftNote(noteId, ''); return; }
+  st.at = Date.now();
+  let ok = draftStore.set(d.key, st), noImg = false;
+  if(!ok && st.image){ st.image = null; noImg = true; ok = draftStore.set(d.key, st); }
+  draftNote(noteId, ok ? `이 기기에 임시저장됨 · ${hhmm(st.at)}${noImg ? ' (사진은 용량이 커서 빼고 저장했어요)' : ''}` : '임시저장하지 못했습니다. 저장 버튼을 눌러 저장해 주세요.', false, ok ? () => clearDraft(kind) : null);
+}
+function queueDraft(kind){ const d = drafts[kind]; if(!d.key) return; clearTimeout(d.timer); d.timer = setTimeout(() => saveDraft(kind), 500); }
+function finishDraft(kind){ const d = drafts[kind]; clearTimeout(d.timer); if(d.key) draftStore.del(d.key); d.key = null; }
+function clearDraft(kind){
+  const d = drafts[kind]; if(!d.key) return;
+  draftStore.del(d.key);
+  const base = JSON.parse(d.base);
+  writeFields(base.f);
+  if(kind === 'ex'){ ($('x-size-' + base.size) || $('x-size-m')).checked = true; setMembers(base.members); draftNote('exDraft', ''); }
+  else {
+    pendingImage = base.image;
+    const w = editingId ? works.find(x => x.id === editingId) : null, src = pendingImage ? pendingImage.dataUrl : (w && safeImg(w.image));
+    $('dropImg').hidden = !src; $('dropPh').hidden = !!src; if(src) $('dropImg').src = src;
+    draftNote('workDraft', '');
+  }
+}
+/* after a form is filled from the saved data: remember that as the starting point and bring back a draft if one is newer */
+function startDraft(kind, key){
+  const d = drafts[kind]; d.key = key;
+  d.base = JSON.stringify(kind === 'ex' ? exState() : workState());
+  const saved = draftStore.get(key);
+  const noteId = kind === 'ex' ? 'exDraft' : 'workDraft';
+  draftNote(noteId, '');
+  if(!saved || !saved.f) return;
+  const {at, ...rest} = saved;
+  if(JSON.stringify(rest) === d.base){ draftStore.del(key); return; }
+  writeFields(saved.f);
+  if(kind === 'ex'){ ($('x-size-' + saved.size) || $('x-size-m')).checked = true; if(Array.isArray(saved.members)) setMembers(saved.members); }
+  else {
+    if(!$('f-spot').value) fillSpots(null);
+    if(saved.image && safeImg(saved.image.dataUrl)){ pendingImage = saved.image; $('dropImg').src = saved.image.dataUrl; $('dropImg').hidden = false; $('dropPh').hidden = true; }
+  }
+  draftNote(noteId, `${at ? hhmm(at) + '에 ' : ''}임시저장된 내용을 불러왔어요.`, true, () => clearDraft(kind));
+}
+$('exForm').addEventListener('input', e => { if(!/x-pin/.test(e.target.id)) queueDraft('ex'); });
+$('exForm').addEventListener('change', e => { if(!/x-pin/.test(e.target.id)) queueDraft('ex'); });
+$('form').addEventListener('input', () => queueDraft('work'));
+$('form').addEventListener('change', e => { if(e.target.id !== 'f-image') queueDraft('work'); });
+window.addEventListener('pagehide', () => { ['ex', 'work'].forEach(k => { if(drafts[k].key && drafts[k].timer) saveDraft(k); }); });
+document.addEventListener('visibilitychange', () => { if(document.hidden) ['ex', 'work'].forEach(k => { if(drafts[k].key && drafts[k].timer) saveDraft(k); }); });
+
+/* participating students: one row per student, number + name */
+const MAX_MEMBERS = 12;
+function memberRow(no, name){
+  const r = el('div', 'mem-row');
+  const n = el('input'); n.type = 'number'; n.min = 1; n.max = 99; n.className = 'numin mem-no'; n.placeholder = '번호'; n.value = no ?? ''; n.setAttribute('aria-label', '번호');
+  const t = el('input'); t.className = 'mem-name'; t.maxLength = 20; t.placeholder = '이름'; t.value = name ?? ''; t.setAttribute('aria-label', '이름');
+  const x = el('button', 'btn sm', '삭제'); x.type = 'button';
+  x.onclick = () => { r.remove(); if(!$('x-memberRows').children.length) $('x-memberRows').append(memberRow()); syncMemberAdd(); queueDraft('ex'); };
+  r.append(n, el('span', null, '번'), t, x); return r;
+}
+function syncMemberAdd(){ $('x-memberAdd').hidden = $('x-memberRows').children.length >= MAX_MEMBERS; }
+function setMembers(list){
+  const c = $('x-memberRows'); c.replaceChildren();
+  (list && list.length ? list : [{}]).slice(0, MAX_MEMBERS).forEach(m => c.append(memberRow(m.no, m.name)));
+  syncMemberAdd();
+}
+const readMembers = () => [...document.querySelectorAll('#x-memberRows .mem-row')].map(r => ({no:r.querySelector('.mem-no').value.trim(), name:r.querySelector('.mem-name').value.trim()}));
+/* from the saved list, or from an older free-text field such as "3번 김OO, 이OO" */
+function membersOf(ex){
+  if(Array.isArray(ex?.memberList)) return ex.memberList.map(m => ({no:String(m.no ?? ''), name:String(m.name ?? '')}));
+  return String(ex?.members || '').split(/[,，、\n]+/).map(t => t.trim()).filter(Boolean)
+    .map(t => { const m = t.match(/^(\d+)\s*번?\s*(.*)$/); return m ? {no:m[1], name:m[2]} : {no:'', name:t}; });
+}
+$('x-memberAdd').onclick = () => {
+  if($('x-memberRows').children.length >= MAX_MEMBERS) return;
+  const r = memberRow(); $('x-memberRows').append(r); syncMemberAdd(); r.querySelector('.mem-no').focus();
+};
+(function buildGroupSelects(){
+  const fill = (id, n) => { const s = $(id); const o0 = document.createElement('option'); o0.value = ''; o0.textContent = '선택'; s.append(o0);
+    for(let i = 1; i <= n; i++){ const o = document.createElement('option'); o.value = String(i); o.textContent = String(i); s.append(o); } };
+  fill('x-grade', 3); fill('x-class', 15); fill('x-team', 12);
+})();
 function openExForm(ex){
   editingEx = !!ex;
   $('exFormTitle').textContent = ex ? '전시 소개 고쳐 쓰기' : '새 전시 만들기';
   $('exSave').textContent = ex ? '저장' : '만들기';
-  $('x-title').value = ex?.title || ''; $('x-group').value = ex?.group || ''; $('x-members').value = ex?.members || '';
+  $('x-title').value = ex?.title || ''; setMembers(membersOf(ex));
+  const gm = String(ex?.group || '').match(/(\d+)\s*학년\s*(\d+)\s*반\s*(\d+)\s*모둠/);
+  $('x-grade').value = gm ? gm[1] : ''; $('x-class').value = gm ? gm[2] : ''; $('x-team').value = gm ? gm[3] : '';
   $('x-theme').value = ex?.theme || ''; $('x-intent').value = ex?.intent || '';
   ($('x-size-' + (ex?.size || 'm')) || $('x-size-m')).checked = true;
   $('x-pinWrap').hidden = !sbMode || !!ex; $('x-pin').value = ''; $('x-pin2').value = '';
   $('exFormErr').hidden = true;
+  startDraft('ex', 'ex:' + (ex ? ex.id : 'new'));
   $('exModal').hidden = false; $('x-title').focus();
 }
 $('newExBtn').onclick = () => openExForm(null);
@@ -2292,9 +2426,16 @@ $('exCancel').onclick = () => $('exModal').hidden = true;
 $('exModal').addEventListener('click', e => { if(e.target.id === 'exModal') $('exModal').hidden = true; });
 $('exForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const title = $('x-title').value.trim(), group = $('x-group').value.trim(), theme = $('x-theme').value.trim();
+  const gr = $('x-grade').value, cl = $('x-class').value, tm = $('x-team').value;
+  const group = gr && cl && tm ? `${gr}학년${cl}반${tm}모둠` : '';
+  const title = $('x-title').value.trim(), theme = $('x-theme').value.trim();
   const err = m => { const p = $('exFormErr'); p.textContent = m; p.hidden = false; };
-  if(!title || !group || !theme){ err('전시명, 이름(모둠), 주제를 적어 주세요.'); return; }
+  if(!title || !group || !theme){ err(!group ? '학년 · 반 · 모둠을 모두 골라 주세요.' : '전시명과 주제를 적어 주세요.'); return; }
+  const memRaw = readMembers().filter(m => m.no || m.name);
+  if(memRaw.some(m => !m.no || !m.name)){ err('참여 학생은 번호와 이름을 함께 적어 주세요.'); return; }
+  if(memRaw.some(m => !(+m.no >= 1 && +m.no <= 99))){ err('번호는 1 ~ 99 사이로 적어 주세요.'); return; }
+  const memberList = memRaw.map(m => ({no:Math.round(+m.no), name:str(m.name, 20)})).sort((a, b) => a.no - b.no);
+  const membersText = memberList.map(m => `${m.no}번 ${m.name}`).join(', ').slice(0, 300);
   const prev = editingEx ? curEx() : null;
   const newPin = $('x-pin').value;
   if(sbMode && !prev){
@@ -2303,7 +2444,7 @@ $('exForm').addEventListener('submit', async e => {
   }
   const now = Date.now();
   const data = {
-    title:str(title, 60), group:str(group, 30), members:str($('x-members').value.trim(), 120),
+    title:str(title, 60), group:str(group, 30), members:membersText, memberList,
     theme:str(theme, 120), intent:str($('x-intent').value.trim(), 2500),
     size:(document.querySelector('input[name=x-size]:checked') || {}).value || 'm',
     wallColor: prev?.wallColor || '#e9e7e2',
@@ -2325,6 +2466,7 @@ $('exForm').addEventListener('submit', async e => {
       catch(e3){ if(sbMode && !prev){ delete creds.pins[id]; saveCreds(); } throw e3; }
       if(!exList.some(x => x.id === id)) exList.push({id, ...data});
     }
+    finishDraft('ex');
     $('exModal').hidden = true;
     if(prev){ curSig = ''; renderExHead(); refresh(); }
     else location.hash = 'ex-' + id;
@@ -2370,9 +2512,10 @@ function openForm(w, spot){
   const src = w && safeImg(w.image);
   $('dropImg').hidden = !src; $('dropPh').hidden = !!src; if(src) $('dropImg').src = src;
   $('formErr').hidden = true; $('f-image').value = '';
+  startDraft('work', 'work:' + curId + ':' + (w ? w.id : 'new'));
   $('modal').hidden = false; $('f-title').focus();
 }
-function closeForm(){ $('modal').hidden = true; editingId = null; pendingImage = null; }
+function closeForm(){ if(drafts.work.key) saveDraft('work'); drafts.work.key = null; $('modal').hidden = true; editingId = null; pendingImage = null; }
 $('addWorkBtn2').onclick = () => openForm(null);
 $('cancelBtn').onclick = closeForm;
 $('modal').addEventListener('click', e => { if(e.target.id === 'modal') closeForm(); });
@@ -2387,11 +2530,25 @@ drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add(
 drop.addEventListener('dragleave', () => drop.classList.remove('over'));
 drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer.files[0]; if(f) takeFile(f); });
 $('f-image').addEventListener('change', e => { const f = e.target.files[0]; if(f) takeFile(f); });
+/* Only real JPEG/PNG files: checks the name, the type and the file's first bytes, so a renamed file is caught too. */
+async function isJpegOrPng(f){
+  if(!f || f.size > 25*1024*1024) return false;
+  const nameOk = /\.(jpe?g|png)$/i.test(f.name || '');
+  const typeOk = !f.type || /^image\/(jpeg|png)$/.test(f.type);
+  if(!nameOk || !typeOk) return false;
+  try{
+    const b = new Uint8Array(await f.slice(0, 8).arrayBuffer());
+    const jpg = b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF;
+    const png = b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47 && b[4] === 0x0D && b[5] === 0x0A && b[6] === 0x1A && b[7] === 0x0A;
+    return jpg || png;
+  }catch(_){ return false; }
+}
 async function takeFile(f){
-  if(!/^image\//.test(f.type)){ formErr('이미지 파일만 올릴 수 있습니다.'); return; }
+  if(!(await isJpegOrPng(f))){ formErr('JPG 또는 PNG 사진만 올릴 수 있어요. 다른 형식(GIF, WEBP, HEIC, PDF 등)은 사진으로 저장하거나 변환한 뒤 올려 주세요.'); return; }
   try{
     pendingImage = await compress(f);
     $('dropImg').src = pendingImage.dataUrl; $('dropImg').hidden = false; $('dropPh').hidden = true; $('formErr').hidden = true;
+    queueDraft('work');
   }catch(e){ formErr('이미지를 읽지 못했습니다. 다른 파일로 시도해 주세요.'); }
 }
 function compress(file){
@@ -2459,7 +2616,7 @@ $('form').addEventListener('submit', async e => {
       const ref = id ? db.doc(exPath('works', id)) : db.collection(exPath('works')).doc();
       id = ref.id; await ref.set(data);
     }
-    closeForm(); setTab('hall');
+    finishDraft('work'); closeForm(); setTab('hall');
     const tryGo = n => { if(layout && layout.byId[id] && layout.byId[id].dims) goToWork(id); else if(n > 0) setTimeout(() => tryGo(n - 1), 200); };
     setTimeout(() => tryGo(20), 150);
   }catch(err){
@@ -2561,6 +2718,19 @@ $('saveNowBtn').onclick = () => persistNow(true);
 $('exportBtn').onclick = () => exportBackup();
 $('importBtn').onclick = () => $('importFile').click();
 $('importFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if(f) readImport(f); });
+/* No pasting or dropping text into any writing field: students type their own words. */
+const isTextField = t => t && t.matches && t.matches('textarea, input:not([type]), input[type=text], input[type=search]');
+let toastTimer = 0;
+function toast(msg){
+  let n = document.getElementById('toast');
+  if(!n){ n = el('div', 'toast'); n.id = 'toast'; n.setAttribute('role', 'status'); document.body.append(n); }
+  n.textContent = msg; n.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { n.hidden = true; }, 2600);
+}
+const blockPaste = e => { if(!isTextField(e.target)) return; e.preventDefault(); toast('이 칸에는 붙여넣기를 할 수 없어요. 직접 입력해 주세요.'); };
+document.addEventListener('paste', blockPaste, true);
+document.addEventListener('drop', blockPaste, true);
+document.addEventListener('beforeinput', e => { if(/^insertFrom(Paste|Drop|PasteAsQuotation)$/.test(e.inputType)) blockPaste(e); }, true);
 boot();
 })();
 </script>
