@@ -368,6 +368,18 @@ mark.fb-mark.done{background:#d7ecd9}
 .rp-perrow{display:grid;grid-template-columns:12px auto;gap:0 8px;align-items:center;font-size:13.5px}
 .rp-perrow .meta{grid-column:2;font-size:12.5px}
 .rp-paste{margin:0;font-size:13px;color:var(--muted)}
+
+/* 후보 작품 */
+.shown-field{background:color-mix(in srgb, var(--accent, #8a6d1f) 8%, transparent);border-radius:6px;padding:8px 10px}
+.shown-choice{font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.cand-sec{margin-top:22px;display:flex;flex-direction:column;gap:8px}
+.cand-sec h3{font-size:18px;margin:0}
+.card.cand{cursor:default;opacity:.95;border-style:dashed}
+.card.cand .row{display:flex;gap:6px;margin-top:6px}
+.cand-note{font-size:12.5px;color:var(--muted)}
+.card .p2-chip{align-self:flex-start;margin-top:4px}
+.rp-wbody > .p2-chip{align-self:flex-start}
+.rp-work.cand{border-style:dashed;background:color-mix(in srgb, var(--line) 25%, transparent)}
 </style>
 
 
@@ -648,6 +660,7 @@ mark.fb-mark.done{background:#d7ecd9}
       <div class="field"><label for="f-artist">작가 *</label><input id="f-artist" maxlength="60" placeholder="예: 라파엘로 산치오"></div>
       <div class="field"><label for="f-year">제작 연도</label><input id="f-year" maxlength="30" placeholder="예: 1509–1511"></div>
       <div class="field"><label for="f-period">시대·사조</label><input id="f-period" maxlength="40" placeholder="예: 르네상스"></div>
+      <div class="field span2 shown-field"><label class="choice shown-choice" for="f-shown"><input type="checkbox" id="f-shown"> 전시장에 걸기</label><small>체크하지 않으면 ‘후보 작품’으로 저장돼요. 여러 작품을 조사해 두고, 모둠이 고른 작품만 전시장에 걸어요.</small></div>
       <div class="field"><label for="f-spot">거는 벽</label><select id="f-spot"></select></div>
       <div class="field"><label for="f-order">벽 안에서 순서</label><input id="f-order" type="number" min="1" max="99" placeholder="비우면 연도순"><small>왼쪽부터 1, 2, 3…</small></div>
       <div class="field"><label for="f-medium">재료·기법</label><input id="f-medium" maxlength="60" placeholder="예: 프레스코"></div>
@@ -1073,7 +1086,7 @@ function computeLayout(){
   const isPinned = w => typeof w.at === 'number' && Number.isFinite(w.at);
   const slots = [], byId = {}; let cat = 1;
   faces.forEach(f => {
-    const list = works.filter(w => spotOf(w) === f.key);
+    const list = works.filter(w => isShown(w) && spotOf(w) === f.key);
     const auto = list.filter(w => !isPinned(w)).sort(byOrder), pinned = list.filter(isPinned);
     const fs = [];
     const cnt = auto.length || (pinned.length ? 0 : 1);
@@ -2376,7 +2389,7 @@ function renderIntro(){
   const lt = lightOf(ex);
   add('조명', lt.spots ? `작품마다 ${lt.style === 'lamp' ? '액자 위 조명' : '천장 스포트라이트'} · ${lt.tone.name}` : '작품 조명 꺼짐');
   add('세운 벽', `${walls.length}개`);
-  add('작품', `${works.length}점`);
+  add('작품', `전시 ${works.filter(isShown).length}점 · 후보 ${works.filter(w => !isShown(w)).length}점`);
   const dz = $('introDanger'); dz.replaceChildren();
   if(canManage(ex)){
     const b = el('button', 'btn danger', '전시 삭제');
@@ -2820,6 +2833,7 @@ $('form').addEventListener('submit', async e => {
     aspect: pendingImage ? pendingImage.aspect : (existing.aspect || .8),
     owner: existing ? (existing.owner || null) : myId,
     createdAt: existing ? (existing.createdAt || now) : now, updatedAt: now,
+    shown: $('f-shown').checked, by: existing ? (existing.by || null) : (myNo() || null),
   };
   const btn = $('saveBtn'); btn.disabled = true; btn.textContent = '올리는 중…';
   try{
@@ -2834,7 +2848,9 @@ $('form').addEventListener('submit', async e => {
       id = ref.id; await ref.set(data);
       if(sbMode) p2AfterSave();
     }
-    finishDraft('work'); closeForm(); setTab('hall');
+    finishDraft('work'); closeForm();
+    if(data.shown === false){ setTab('catalog'); toast('후보 작품으로 저장했어요. 도록 탭 아래 ‘후보 작품’에서 전시할 작품을 고를 수 있어요.'); return; }
+    setTab('hall');
     const tryGo = n => { if(layout && layout.byId[id] && layout.byId[id].dims) goToWork(id); else if(n > 0) setTimeout(() => tryGo(n - 1), 200); };
     setTimeout(() => tryGo(20), 150);
   }catch(err){
@@ -3108,7 +3124,7 @@ function renderFb(){
   tx.append(el('p', 'meta', isAdmin ? '아래 글에서 메모할 부분을 마우스로 끌어 선택하면 메모 칸이 나타납니다. 표시된 부분을 누르면 해당 메모로 갑니다.'
     : '선생님이 메모를 남긴 부분은 노란색으로 표시돼요. 누르면 메모로 이동하고, 답글을 달거나 ‘고쳤어요’를 누를 수 있어요.'));
   const blocks = [{kind:'intent', label:'주제 의도', text:ex.intent || ''}];
-  works.slice().sort(byOrder).forEach(w => blocks.push({kind:'work', id:w.id, label:`작품 해설 · ${w.title || '제목 없음'}`, text:w.note || ''}));
+  works.slice().sort(byOrder).forEach(w => blocks.push({kind:'work', id:w.id, label:`작품 해설 · ${w.title || '제목 없음'}${isShown(w) ? '' : ' (후보)'}`, text:w.note || ''}));
   blocks.forEach(bk => {
     const box = el('div', 'fb-text'); box.dataset.kind = bk.kind; if(bk.id) box.dataset.id = bk.id; box.dataset.label = bk.label;
     box.append(el('div', 'fb-label', bk.label));
@@ -3500,7 +3516,7 @@ async function gatherReports(withImg, withFb){
   const byEx = {};
   (all || []).forEach(r => { const id = r.collection.split('/')[1]; (byEx[id] = byEx[id] || []).push(r.data || {}); });
   if(prog) prog.textContent = `작품 ${all.length}점을 불러왔어요. 파일을 만드는 중…`;
-  return list.map(ex => ({ex, works:(byEx[ex.id] || []).slice().sort(byOrder).map(w => withImg ? w : {...w, image:null}),
+  return list.map(ex => ({ex, works:(byEx[ex.id] || []).filter(w => w.shown !== false).slice().sort(byOrder).map(w => withImg ? w : {...w, image:null}),
     fb: withFb ? privOf(ex.id, 'fb').map(p => p.data).filter(d => d.type === 'memo') : [], score: withFb ? (privOf(ex.id, 'score')[0] || {}).data : null}));
 }
 const dataUrlBytes = u => { const b = atob(u.split(',')[1]); const a = new Uint8Array(b.length); for(let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
@@ -4155,13 +4171,13 @@ function renderReport(){
   const all = countBy(ex, () => true);
   const notes = countBy(ex, (k, f) => k === 'work' && f === 'note');
   const whos = [...mem.map(m => m.no), ...Object.keys(all.by).filter(w => !mem.some(m => m.no === w))];
-  const fill = reportFill(ex), list = works.slice().sort(byOrder);
+  const fill = reportFill(ex), list = works.filter(isShown).sort(byOrder), cands = works.filter(w => !isShown(w)).sort(byOrder);
 
   // head
   const head = el('div', 'rp-head');
   const ht = el('div');
   ht.append(el('div', 'rp-kicker', `${ex.group || ''} 보고서`), el('h2', 'rp-title', ex.title || '제목 없는 전시'));
-  ht.append(el('p', 'meta', `채운 칸 ${fill.done}/${fill.all} · ${all.total}자 · 작품 ${list.length}점 · 마지막 작성 ${fmtFull(lastWrite(ex))}`));
+  ht.append(el('p', 'meta', `채운 칸 ${fill.done}/${fill.all} · ${all.total}자 · 전시 작품 ${list.length}점 · 후보 ${cands.length}점 · 마지막 작성 ${fmtFull(lastWrite(ex))}`));
   const tools = el('div', 'rp-tools');
   const lab = el('label', 'p2-toggle'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = color;
   cb.onchange = () => { p2Color = cb.checked; renderReport(); };
@@ -4181,10 +4197,8 @@ function renderReport(){
   const ml = el('p', 'rp-text'); ml.textContent = mem.length ? mem.map(m => `${m.no}번 ${m.name}`).join(', ') : (ex.members || '—');
   paper.append(rField('참여 학생', ml));
   paper.append(rField('주제 의도', rText(ex, ex, 'intent', color)));
-  paper.append(el('h3', 'rp-h', `2. 출품 작품 (${list.length}점)`));
-  if(!list.length) paper.append(el('p', 'meta', '아직 올린 작품이 없어요.'));
-  list.forEach((w, i) => {
-    const card = el('section', 'rp-work');
+  const workCard = (w, i, cand) => {
+    const card = el('section', 'rp-work' + (cand ? ' cand' : ''));
     const img = safeImg(w.image);
     if(img){ const im = el('img', 'rp-thumb'); im.src = img; im.alt = w.title || '작품 이미지'; card.append(im); }
     const body = el('div', 'rp-wbody');
@@ -4207,8 +4221,16 @@ function renderReport(){
       byNote.forEach(([who, n]) => { const s = el('span', 'p2-chip', `${whoLabel(ex, who)} ${n}자`); s.style.setProperty('--c', authColor(ex, who)); c.append(s); });
       body.append(c);
     }
-    card.append(body); paper.append(card);
-  });
+    const rs = researcherOf(w);
+    if(rs) body.insertBefore(whoChip(ex, rs, '조사 · '), meta);
+    card.append(body); return card;
+  };
+  paper.append(el('h3', 'rp-h', `2. 전시 작품 (${list.length}점)`));
+  if(!list.length) paper.append(el('p', 'meta', '아직 전시장에 건 작품이 없어요.'));
+  list.forEach((w, i) => paper.append(workCard(w, i, false)));
+  paper.append(el('h3', 'rp-h', `3. 조사했지만 전시하지 않은 작품 (${cands.length}점)`));
+  if(!cands.length) paper.append(el('p', 'meta', '없어요.'));
+  cands.forEach((w, i) => paper.append(workCard(w, i, true)));
   grid.append(paper);
 
   // side
@@ -4216,13 +4238,15 @@ function renderReport(){
   const c1 = el('section', 'rp-card'); c1.append(el('h3', null, '글쓴이 (전체)'), shareRows(ex, all, whos));
   c1.append(el('p', 'meta', '공백을 뺀 글자 수 · 전시 소개와 모든 작품 정보를 합친 값'));
   side.append(c1);
-  const c2 = el('section', 'rp-card'); c2.append(el('h3', null, '작품 해설만'), shareRows(ex, notes, whos));
+  const c2 = el('section', 'rp-card'); c2.append(el('h3', null, '작품 해설만 (후보 포함)'), shareRows(ex, notes, whos));
   const per = el('div', 'rp-per');
   whos.forEach(w => {
     const o = notes.works[w] || {}; const ids = Object.keys(o);
     const row = el('div', 'rp-perrow'); row.style.setProperty('--c', authColor(ex, w));
     row.append(el('span', 'p2-dot'), el('b', null, whoLabel(ex, w)));
-    row.append(el('span', 'meta', ids.length ? list.filter(x => o[x.id]).map(x => `${x.title || '작품'} ${o[x.id]}자`).join(' · ') : '쓴 해설 없음'));
+    const mine = works.filter(x => researcherOf(x) === w), ms = mine.filter(isShown).length;
+    row.append(el('span', 'meta', `조사한 작품 ${mine.length}점 (전시 ${ms} · 후보 ${mine.length - ms})`));
+    row.append(el('span', 'meta', ids.length ? [...list, ...cands].filter(x => o[x.id]).map(x => `${x.title || '작품'}${isShown(x) ? '' : '(후보)'} ${o[x.id]}자`).join(' · ') : '쓴 해설 없음'));
     per.append(row);
   });
   c2.append(per); side.append(c2);
@@ -4275,6 +4299,81 @@ function printReport(){
       const b = el('button', 'btn sm', '보고서'); b.onclick = () => { tab = 'report'; location.hash = 'ex-' + ex.id; };
       acts.prepend(b);
     });
+  };
+}
+
+/* =====================================================================
+   후보 작품: 학생마다 여러 작품을 조사하고, 모둠이 고른 작품만 전시장에 겁니다
+   ===================================================================== */
+function isShown(w){ return w.shown !== false; }
+// who researched a work: saved when it was first made; for older works, whoever wrote most of it
+function researcherOf(w){
+  if(w.by) return String(w.by);
+  const c = {};
+  Object.keys(WORK_TRACK).forEach(f => { const t = String(w[f] || ''); let p = 0; runsFor(t, w._auth && w._auth[f]).forEach(([n, who]) => { const k = textCount(t.slice(p, p + n)); p += n; if(who !== '?' && who !== 'T') c[who] = (c[who] || 0) + k; }); });
+  const best = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
+  return best ? best[0] : null;
+}
+function whoChip(ex, who, prefix){
+  const s = el('span', 'p2-chip', (prefix || '') + whoLabel(ex, who)); s.style.setProperty('--c', authColor(ex, who)); return s;
+}
+async function setShown(w, on){
+  try{
+    if(localMode){ w.shown = on; refresh(); }
+    else await db.doc(exPath('works', w.id)).update({shown:on});
+    toast(on ? `‘${w.title || '작품'}’을(를) 전시장에 걸었어요.` : `‘${w.title || '작품'}’을(를) 후보 작품으로 옮겼어요.`);
+  }catch(e){ toast(e && e.code === 'closed' ? CLOSED_MSG : '바꾸지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); }
+}
+{
+  const oW = openForm;
+  openForm = function(w, spot){ oW(w, spot); $('f-shown').checked = w ? isShown(w) : false; };
+  const oC = renderCatalog;
+  renderCatalog = function(){
+    oC();
+    const ex = curEx(); if(!ex) return;
+    const root = $('catalog');
+    // who researched each hung work
+    const hung = layout ? layout.slots.filter(s => s.work).map(s => s.work) : [];
+    [...root.querySelectorAll('.card')].forEach((c, i) => { const w = hung[i]; const r = w && researcherOf(w); if(r) c.append(whoChip(ex, r, '조사 · ')); });
+    const cands = works.filter(w => !isShown(w)).sort(byOrder);
+    const sec = el('div', 'cand-sec');
+    sec.append(el('h3', null, `후보 작품 ${cands.length}점`), el('p', 'meta', '조사했지만 아직 전시장에 걸지 않은 작품이에요. 모둠이 고른 작품만 ‘전시하기’를 눌러 걸어 주세요.'));
+    const grid = el('div', 'cards');
+    cands.forEach(w => {
+      const c = el('div', 'card cand');
+      const th = el('div', 'thumb'); const src = safeImg(w.image);
+      if(src){ const im = new Image(); im.src = src; im.alt = w.title || ''; im.loading = 'lazy'; th.append(im); }
+      c.append(th, el('span', 'no', '후보'), el('span', 't', w.title || '제목 없음'), el('span', 'a', [w.artist, w.year].filter(Boolean).join(', ')));
+      const r = researcherOf(w); if(r) c.append(whoChip(ex, r, '조사 · '));
+      if(w.note) c.append(el('span', 'a cand-note', w.note.length > 70 ? w.note.slice(0, 70) + '…' : w.note));
+      if(!readOnly){
+        const row = el('div', 'row');
+        const sh = el('button', 'btn sm primary', '전시하기'); sh.onclick = () => setShown(w, true);
+        const ed = el('button', 'btn sm', '수정'); ed.onclick = () => openForm(w);
+        row.append(sh, ed); c.append(row);
+      }
+      grid.append(c);
+    });
+    if(!cands.length) grid.append(el('p', 'meta', '후보 작품이 없어요. ‘+ 작품 올리기’에서 ‘전시장에 걸기’를 체크하지 않으면 후보로 저장돼요.'));
+    sec.append(grid);
+    root.after(sec);
+    const old = root.parentNode.querySelectorAll('.cand-sec'); old.forEach(n => { if(n !== sec) n.remove(); });
+  };
+  const oI = renderInfo;
+  renderInfo = function(){
+    oI();
+    const box = $('info'); if(box.hidden) return;
+    const s = selectedId && layout && layout.byId[selectedId]; if(!s) return;
+    const ex = curEx(), r = researcherOf(s.work);
+    if(r && ex){ const p = el('p', 'meta'); p.append(whoChip(ex, r, '조사 · ')); box.querySelector('h3').after(p); }
+    const row = box.querySelector('.row'); if(!row) return;
+    const del = [...row.querySelectorAll('button')].find(b => b.textContent === '내리기');
+    if(del){
+      del.textContent = '삭제';
+      const out = el('button', 'btn', '후보로 빼기'); out.onclick = () => setShown(s.work, false);
+      row.insertBefore(out, del);
+      del.addEventListener('click', () => { const m = row.querySelector('.meta'); if(m) m.textContent = '이 작품을 완전히 삭제할까요? (조사 기록을 남기려면 ‘후보로 빼기’)'; row.querySelectorAll('button').forEach(b => { if(b.textContent === '내리기') b.textContent = '삭제'; }); });
+    }
   };
 }
 
