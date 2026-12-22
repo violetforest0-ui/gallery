@@ -380,6 +380,34 @@ mark.fb-mark.done{background:#d7ecd9}
 .card .p2-chip{align-self:flex-start;margin-top:4px}
 .rp-wbody > .p2-chip{align-self:flex-start}
 .rp-work.cand{border-style:dashed;background:color-mix(in srgb, var(--line) 25%, transparent)}
+
+/* 채점 패널 */
+#reportRoot.with-score .rp-grid{grid-template-columns:minmax(0,1fr) 390px}
+@media (min-width:901px){#reportRoot.with-score .rp-side{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto;padding-right:2px}}
+@media (max-width:900px){#reportRoot.with-score .rp-grid{grid-template-columns:minmax(0,1fr)}}
+.sc-panel{border:2px solid var(--accent, #1f5c45);gap:10px}
+.sc-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sc-total b{font-size:24px;color:var(--accent, #1f5c45)}
+.sc-total span{color:var(--muted);font-size:13px}
+.sc-status{margin:-6px 0 0}.sc-status.dirty{color:#b45309;font-weight:600}
+.sc-per{display:flex;flex-wrap:wrap;gap:4px}
+.sc-item{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;background:color-mix(in srgb, var(--line) 18%, transparent)}
+.sc-name{font-weight:700;font-size:14.5px}
+.sc-scope{margin-top:-4px;font-size:12px}
+.sc-desc summary{cursor:pointer;font-size:12.5px;color:var(--muted)}
+.sc-desc p{margin:4px 0 0;font-size:13px;white-space:pre-wrap}
+.sc-row{display:flex;flex-direction:column;gap:5px;padding-top:4px}
+.sc-row + .sc-row{border-top:1px dashed var(--line);padding-top:8px}
+.sc-who{font-size:13px}.sc-who .meta{font-size:12px}
+.sc-levels{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.sc-lv{min-width:44px;height:34px;border:1px solid var(--line);border-radius:7px;background:var(--surface);font:inherit;font-weight:600;cursor:pointer}
+.sc-lv:hover{border-color:var(--accent, #1f5c45)}
+.sc-lv.on{background:var(--accent, #1f5c45);color:var(--on-accent, #fff);border-color:var(--accent, #1f5c45)}
+.sc-num{width:64px;height:34px}
+.sc-row textarea,.sc-comment{width:100%;font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:6px;padding:6px 8px;resize:vertical;background:var(--surface);color:inherit}
+.sc-panel textarea{min-height:54px !important;height:auto}
+.sc-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sc-nav{display:flex;align-items:center;gap:8px}
 </style>
 
 
@@ -4374,6 +4402,149 @@ async function setShown(w, on){
       row.insertBefore(out, del);
       del.addEventListener('click', () => { const m = row.querySelector('.meta'); if(m) m.textContent = '이 작품을 완전히 삭제할까요? (조사 기록을 남기려면 ‘후보로 빼기’)'; row.querySelectorAll('button').forEach(b => { if(b.textContent === '내리기') b.textContent = '삭제'; }); });
     }
+  };
+}
+
+/* =====================================================================
+   보고서 옆에서 평가계획서대로 채점 (선생님)
+   ===================================================================== */
+const scDrafts = {};   // exId -> working copy of the score, kept until saved
+const levelsOf = max => { const m = +max || 0; if(m <= 0) return []; const out = []; for(let k = 0; k < 5; k++){ const v = Math.round((m - k*m/5)*10)/10; if(v > 0 && !out.includes(v)) out.push(v); } return out; };
+function scSaved(exId){ return (privCache.find(x => x.kind === 'score' && x.id === 'main') || {}).data || null; }
+function scDraft(ex){
+  if(scDrafts[ex.id]) return scDrafts[ex.id];
+  const s = scSaved(ex.id) || {};
+  return {exId:ex.id, team:JSON.parse(JSON.stringify(s.team || {})), indiv:JSON.parse(JSON.stringify(s.indiv || {})), comment:s.comment || '', sent:!!s.sent, dirty:false};
+}
+function scTotals(ex, d, items){
+  const team = items.filter(i => i.scope !== 'indiv'), ind = items.filter(i => i.scope === 'indiv');
+  const tSum = team.reduce((t, i) => t + (+((d.team[i.id] || {}).score) || 0), 0);
+  const tMax = team.reduce((t, i) => t + (+i.max || 0), 0), iMax = ind.reduce((t, i) => t + (+i.max || 0), 0);
+  const mem = sortedMembers(ex);
+  const per = mem.map(m => ({m, total: tSum + ind.reduce((t, i) => t + (+(((d.indiv[m.no] || {})[i.id]) || {}).score || 0), 0)}));
+  let done = 0, all = 0;
+  team.forEach(i => { all++; if((d.team[i.id] || {}).score != null) done++; });
+  mem.forEach(m => ind.forEach(i => { all++; if((((d.indiv[m.no] || {})[i.id]) || {}).score != null) done++; }));
+  return {tSum, tMax, max:tMax + iMax, per, done, all, hasInd:ind.length > 0};
+}
+function scorePanel(ex){
+  const items = (rubricDoc && rubricDoc.items) || [];
+  const box = el('section', 'rp-card sc-panel');
+  if(!items.length){
+    box.append(el('h3', null, '점수 주기'), el('p', 'meta', '평가계획서가 아직 없어요.'));
+    const b = el('button', 'btn sm', '평가계획서 만들기'); b.onclick = () => { location.hash = 'teacher'; setTimeout(() => setTTab('rubric'), 300); }; box.append(b);
+    return box;
+  }
+  const d = scDraft(ex), saved = scSaved(ex.id);
+  const head = el('div', 'sc-head'); const tot = el('div', 'sc-total');
+  head.append(el('h3', null, '점수 주기'), tot); box.append(head);
+  const status = el('p', 'meta sc-status'); box.append(status);
+  const sync = () => {
+    const t = scTotals(ex, d, items);
+    tot.replaceChildren();
+    if(t.hasInd && t.per.length){ tot.append(el('b', null, String(t.tSum)), el('span', null, ` / ${t.tMax}점 (팀 공통)`)); }
+    else { tot.append(el('b', null, String(t.tSum)), el('span', null, ` / ${t.max}점`)); }
+    status.textContent = `${t.done}/${t.all}개 채점 · ${saved && saved.sent ? '학생에게 보냄' : '학생에게 아직 안 보냄'}${d.dirty ? ' · 저장 안 됨' : ''}`;
+    status.classList.toggle('dirty', d.dirty);
+    perBox.replaceChildren();
+    if(t.hasInd) t.per.forEach(p => { const s = el('span', 'p2-chip', `${p.m.name} ${p.total}/${t.max}`); s.style.setProperty('--c', authColor(ex, p.m.no)); perBox.append(s); });
+  };
+  const perBox = el('div', 'sc-per'); box.append(perBox);
+  const mark = () => { d.dirty = true; scDrafts[ex.id] = d; sync(); };
+  const notesBy = countBy(ex, (k, f) => k === 'work' && f === 'note');
+  const allBy = countBy(ex, () => true);
+  const scoreRow = (item, cur, label, hint) => {
+    const wrap = el('div', 'sc-row');
+    if(label){ const lb = el('div', 'sc-who'); lb.append(label); if(hint) lb.append(el('span', 'meta', ' ' + hint)); wrap.append(lb); }
+    const btns = el('div', 'sc-levels');
+    const num = el('input'); num.type = 'number'; num.min = 0; num.max = item.max; num.step = 'any'; num.className = 'numin sc-num'; num.placeholder = '직접'; num.setAttribute('aria-label', `${item.name} 점수`);
+    const paint = () => { btns.querySelectorAll('button').forEach(b => b.classList.toggle('on', cur.score != null && +b.dataset.v === +cur.score)); num.value = cur.score ?? ''; };
+    levelsOf(item.max).forEach(v => { const b = el('button', 'sc-lv', String(v)); b.type = 'button'; b.dataset.v = v; b.onclick = () => { cur.score = cur.score != null && +cur.score === v ? null : v; if(cur.score == null) delete cur.score; paint(); mark(); }; btns.append(b); });
+    num.oninput = () => { if(num.value === ''){ delete cur.score; } else { const v = +num.value; if(v >= 0 && v <= item.max) cur.score = v; } paint(); mark(); num.focus(); };
+    btns.append(num); wrap.append(btns);
+    const nt = el('textarea'); nt.rows = 2; nt.maxLength = 600; nt.placeholder = '채점 근거 (학생에게 보낼 수 있어요)'; nt.value = cur.note || ''; nt.setAttribute('data-allow-paste', '');
+    nt.oninput = () => { if(nt.value.trim()) cur.note = nt.value; else delete cur.note; mark(); };
+    wrap.append(nt); paint(); return wrap;
+  };
+  const mem = sortedMembers(ex);
+  items.forEach((item, k) => {
+    const card = el('div', 'sc-item');
+    card.append(el('div', 'sc-name', `${k + 1}. ${item.name} `), el('span', 'meta sc-scope', `${item.scope === 'indiv' ? '개인별' : '팀 공통'} · ${item.max}점`));
+    if(item.desc){ const det = el('details', 'sc-desc'); det.append(el('summary', null, '점수 기준 보기'), el('p', null, item.desc)); card.append(det); }
+    if(item.scope !== 'indiv') card.append(scoreRow(item, d.team[item.id] || (d.team[item.id] = {})));
+    else if(!mem.length) card.append(el('p', 'meta', '참여 학생(번호·이름)이 없어 개인별로 채점할 수 없어요.'));
+    else mem.forEach(m => {
+      const o = d.indiv[m.no] || (d.indiv[m.no] = {}); const cur = o[item.id] || (o[item.id] = {});
+      const lab = el('span'); lab.append(whoChip(ex, m.no));
+      const mine = works.filter(x => researcherOf(x) === m.no);
+      card.append(scoreRow(item, cur, lab, `글 ${allBy.by[m.no] || 0}자 · 해설 ${notesBy.by[m.no] || 0}자 · 조사 ${mine.length}점`));
+    });
+    box.append(card);
+  });
+  const cm = el('textarea'); cm.rows = 2; cm.maxLength = 1000; cm.placeholder = '전체 의견 (선택)'; cm.value = d.comment || ''; cm.setAttribute('data-allow-paste', ''); cm.className = 'sc-comment';
+  cm.oninput = () => { d.comment = cm.value; mark(); };
+  box.append(cm);
+  const er = el('p', 'err'); er.hidden = true;
+  const acts = el('div', 'sc-acts');
+  const save = async send => {
+    const clean = o => { const r = {}; for(const k in o){ const v = o[k]; if(v && (v.score != null || v.note)) r[k] = {...(v.score != null ? {score:+v.score} : {}), ...(v.note ? {note:String(v.note).trim()} : {})}; } return r; };
+    const indiv = {}; for(const no in d.indiv){ const c = clean(d.indiv[no]); if(Object.keys(c).length) indiv[no] = c; }
+    const sent = send === null ? !!(saved && saved.sent) : send;
+    const out = {team:clean(d.team), indiv, comment:(d.comment || '').trim(), sent, updatedAt:Date.now(), ...(sent ? {sentAt:(saved && saved.sentAt) && saved.sent ? saved.sentAt : Date.now()} : {})};
+    acts.querySelectorAll('button').forEach(b => b.disabled = true);
+    try{
+      await sbRpc('put_private', {p_kind:'score', p_ex:ex.id, p_id:'main', p_data:out, p_pin:creds.admin});
+      delete scDrafts[ex.id];
+      toast(send === true ? '저장하고 학생에게 보냈어요.' : send === false ? '학생에게 보낸 점수를 거둬들였어요.' : (sent ? '저장했어요. 학생 화면에도 바로 반영돼요.' : '저장했어요. 아직 학생에게는 보이지 않아요.'));
+      await loadPriv(); renderReport.force = true; renderReport(); renderReport.force = false;
+    }catch(e){ er.textContent = '저장하지 못했습니다. 선생님 모드를 확인하고 다시 눌러 주세요.'; er.hidden = false; acts.querySelectorAll('button').forEach(b => b.disabled = false); }
+  };
+  const bSave = el('button', 'btn primary', '점수 저장'); bSave.type = 'button'; bSave.onclick = () => save(null);
+  acts.append(bSave);
+  if(saved && saved.sent){ const b = el('button', 'btn', '보내기 취소'); b.type = 'button'; b.onclick = () => save(false); acts.append(b); }
+  else { const b = el('button', 'btn', '저장하고 학생에게 보내기'); b.type = 'button'; b.onclick = () => save(true); acts.append(b); }
+  if(d.dirty){ const r = el('button', 'linkbtn', '되돌리기'); r.type = 'button'; r.onclick = () => { delete scDrafts[ex.id]; renderReport.force = true; renderReport(); renderReport.force = false; }; acts.append(r); }
+  box.append(acts, er, el('p', 'meta', '보내면 학생은 피드백 탭에서 팀 점수와 자기 개인 점수만 볼 수 있어요.'));
+  sync();
+  return box;
+}
+// prev / next group in the same class (teacher)
+function reportNav(ex){
+  const key = classKeyOf(ex.group);
+  const list = exList.filter(e => classKeyOf(e.group) === key).sort((a, b) => String(a.group || '').localeCompare(String(b.group || ''), 'ko', {numeric:true}) || (a.createdAt || 0) - (b.createdAt || 0));
+  const i = list.findIndex(e => e.id === ex.id);
+  const nav = el('div', 'sc-nav');
+  const go = e => { tab = 'report'; location.hash = 'ex-' + e.id; };
+  const p = el('button', 'btn sm', '‹ 이전 모둠'); p.disabled = i <= 0; p.onclick = () => go(list[i - 1]);
+  const n = el('button', 'btn sm', '다음 모둠 ›'); n.disabled = i < 0 || i >= list.length - 1; n.onclick = () => go(list[i + 1]);
+  nav.append(p, el('span', 'meta', `${classLabel(key)} ${i + 1}/${list.length}`), n);
+  return nav;
+}
+{
+  const oRR = renderReport;
+  renderReport = function(){
+    const a = document.activeElement;
+    if(!renderReport.force && a && a.closest && a.closest('.sc-panel') && /^(TEXTAREA|INPUT)$/.test(a.tagName)) return;
+    const side0 = document.querySelector('#reportRoot .rp-side');
+    const keepScroll = side0 ? side0.scrollTop : 0;
+    oRR();
+    const ex = curEx(); if(!ex || !isAdmin) return;
+    const root = $('reportRoot');
+    root.classList.add('with-score');
+    const side = root.querySelector('.rp-side'); if(side){ side.prepend(scorePanel(ex)); side.scrollTop = keepScroll; }
+    const tools = root.querySelector('.rp-tools'); if(tools) tools.prepend(reportNav(ex));
+  };
+  const oP2 = renderProgress;
+  renderProgress = function(){
+    oP2();
+    const tbl = document.querySelector('#tt-progress .prog-tbl'); if(!tbl) return;
+    const rows = [...tbl.rows];
+    exInClass().forEach((ex, i) => {
+      const acts = rows[i + 1] && rows[i + 1].querySelector('td.acts'); if(!acts) return;
+      const rep = [...acts.querySelectorAll('button')].find(b => b.textContent === '보고서'); if(rep) rep.remove();
+      const sc = [...acts.querySelectorAll('button')].find(b => b.textContent === '채점');
+      if(sc){ sc.textContent = '채점'; sc.onclick = () => { tab = 'report'; location.hash = 'ex-' + ex.id; }; sc.title = '보고서를 보면서 채점'; }
+    });
   };
 }
 
