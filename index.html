@@ -299,6 +299,42 @@ mark.fb-mark.done{background:#d7ecd9}
 .badge{font-size:12.5px;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:2px 10px}
 .import-confirm{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* 2단계 */
+.p2-chip{display:inline-flex;align-items:center;gap:5px;font-size:13px;padding:2px 9px;border-radius:999px;background:color-mix(in srgb, var(--c) 12%, transparent);color:var(--c);font-weight:600;margin-right:4px}
+.p2-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+.p2-here{margin:6px 0 0}
+.p2-busy{margin-left:8px;font-size:12px;font-weight:600;color:var(--c);background:color-mix(in srgb, var(--c) 12%, transparent);padding:1px 8px;border-radius:999px}
+.p2-busy::before{content:"✎ "}
+.p2-login select,.p2-login input{min-width:0}
+.p2-login .numin{width:76px}
+.p2-login input:not(.numin){flex:1 1 170px}
+.p2-pins{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.p2-pinrow{display:inline-flex;gap:6px;align-items:center}
+.p2-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;justify-content:space-between}
+.p2-toggle{font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.p2-hint{margin:-4px 0 0}
+.p2-share{display:flex;flex-direction:column;gap:8px;max-width:520px}
+.p2-srow{display:grid;grid-template-columns:12px 1fr auto;gap:2px 8px;align-items:center}
+.p2-srow .p2-bar{grid-column:2 / 4;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.p2-srow .p2-bar i{display:block;height:100%;background:var(--c)}
+.p2-dot{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.p2-num{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.p2-days{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line);padding-top:10px}
+.p2-days h4{margin:0 0 2px;font-size:15px}
+.p2-day{font-weight:600;font-size:13.5px;margin-top:4px}
+.p2-drow{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;font-size:13.5px;max-width:520px}
+.p2-days > .p2-drow:not(:has(.p2-dot)){display:block;color:var(--muted)}
+.p2-run{text-decoration:underline;text-decoration-color:var(--c);text-decoration-thickness:2px;text-underline-offset:4px;background:color-mix(in srgb, var(--c) 7%, transparent)}
+.p2-run.old{text-decoration-style:dotted;background:none}
+.p2-colored{line-height:1.9}
+.p2-text{border:1px dashed var(--line);border-radius:6px;padding:10px 12px}
+.p2-fields{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;margin:2px 0 6px}
+.p2-fields b{font-weight:600;color:var(--muted)}
+.p2-mini{min-width:140px}
+.p2-stack{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--line)}
+.p2-stack i{display:block;height:100%}
+.p2-mtext{font-size:12px;color:var(--muted);margin-top:3px;white-space:nowrap}
 </style>
 
 
@@ -543,8 +579,13 @@ mark.fb-mark.done{background:#d7ecd9}
       <p class="meta span2" style="margin:0">벽과 바닥 색은 전시장 탭의 ‘색 꾸미기’에서 3D로 보면서 바꿀 수 있습니다.</p>
     </div>
     <div class="grid2" id="x-pinWrap" hidden>
-      <div class="field"><label for="x-pin">편집 비밀번호 *</label><input id="x-pin" type="password" maxlength="40" autocomplete="new-password"><small>이 전시를 고칠 때마다 씁니다. 4자 이상, 다른 곳에 쓰는 비밀번호는 쓰지 마세요.</small></div>
-      <div class="field"><label for="x-pin2">비밀번호 확인 *</label><input id="x-pin2" type="password" maxlength="40" autocomplete="new-password"></div>
+      <div class="field"><label for="x-pin">모둠 비밀번호 *</label><input id="x-pin" type="password" maxlength="40" autocomplete="new-password"><small>모둠원이 처음 들어올 때 한 번만 씁니다. 모둠원에게 알려 주세요. 4자 이상.</small></div>
+      <div class="field"><label for="x-pin2">모둠 비밀번호 확인 *</label><input id="x-pin2" type="password" maxlength="40" autocomplete="new-password"></div>
+    </div>
+    <div class="grid2" id="x-meWrap" hidden>
+      <div class="field span2"><label for="x-me">만드는 사람 (나) *</label><select id="x-me"></select><small>이제부터 고칠 때는 각자 자기 이름과 개인 비밀번호로 들어와요. 누가 어떤 글을 썼는지 기록됩니다.</small></div>
+      <div class="field"><label for="x-mypin">내 비밀번호 *</label><input id="x-mypin" type="password" maxlength="40" autocomplete="new-password"><small>나만 아는 비밀번호. 4자 이상.</small></div>
+      <div class="field"><label for="x-mypin2">내 비밀번호 확인 *</label><input id="x-mypin2" type="password" maxlength="40" autocomplete="new-password"></div>
     </div>
     <p class="draft-note" id="exDraft" hidden></p>
     <p class="err" id="exFormErr" hidden></p>
@@ -771,7 +812,7 @@ const sbOn = /^https:\/\/[^/]+$/.test(SUPABASE_URL.replace(/\/+$/, '')) && SUPAB
 const SB = SUPABASE_URL.replace(/\/+$/, '');
 const CRED_KEY = 'virtual-gallery-creds';
 let sbMode = false, isAdmin = false;
-const creds = (() => { try{ const c = JSON.parse(localStorage.getItem(CRED_KEY) || '{}'); return {admin: typeof c.admin === 'string' ? c.admin : null, pins: c.pins && typeof c.pins === 'object' ? c.pins : {}}; }catch(_){ return {admin:null, pins:{}}; } })();
+const creds = (() => { try{ const c = JSON.parse(localStorage.getItem(CRED_KEY) || '{}'); const o = v => v && typeof v === 'object' ? v : {}; return {admin: typeof c.admin === 'string' ? c.admin : null, pins:o(c.pins), me:o(c.me), team:o(c.team)}; }catch(_){ return {admin:null, pins:{}, me:{}, team:{}}; } })();
 const saveCreds = () => { try{ localStorage.setItem(CRED_KEY, JSON.stringify(creds)); }catch(_){} };
 function sbHeaders(json){
   const h = {apikey: SUPABASE_KEY};
@@ -786,7 +827,7 @@ async function sbRpc(fn, args){
   if(!r.ok){
     let m = ''; try{ m = (await r.json()).message || ''; }catch(_){}
     if(/closed/.test(m)) setTimeout(() => showStatus(CLOSED_MSG), 0);
-    const e = new Error(m); e.code = /closed/.test(m) ? 'closed' : /bad words/.test(m) ? 'bad_words' : /Could not find the function|does not exist/i.test(m) ? 'missing_fn' : /denied|bad path/.test(m) ? 'invalid_argument' : /too large/.test(m) ? 'too_large' : 'unavailable'; throw e;
+    const e = new Error(m); e.code = /taken/.test(m) ? 'taken' : /closed/.test(m) ? 'closed' : /bad words/.test(m) ? 'bad_words' : /Could not find the function|does not exist/i.test(m) ? 'missing_fn' : /denied|bad path/.test(m) ? 'invalid_argument' : /too large/.test(m) ? 'too_large' : 'unavailable'; throw e;
   }
   const t = await r.text(); return t ? JSON.parse(t) : null;
 }
@@ -2562,8 +2603,13 @@ $('exForm').addEventListener('submit', async e => {
   const newPin = $('x-pin').value;
   if(sbMode && !prev){
     if(newPin.length < 4){ err('편집 비밀번호를 4자 이상 적어 주세요.'); return; }
-    if(newPin !== $('x-pin2').value){ err('비밀번호 확인이 맞지 않습니다.'); return; }
+    if(newPin !== $('x-pin2').value){ err('모둠 비밀번호 확인이 맞지 않습니다.'); return; }
+    if(!$('x-me').value || !memberList.some(m => String(m.no) === $('x-me').value)){ err('만드는 사람(나)을 골라 주세요. 참여 학생 목록에 내 이름이 있어야 해요.'); return; }
+    if($('x-mypin').value.length < 4){ err('내 비밀번호를 4자 이상 적어 주세요.'); return; }
+    if($('x-mypin').value !== $('x-mypin2').value){ err('내 비밀번호 확인이 맞지 않습니다.'); return; }
+    if($('x-mypin').value === newPin){ err('내 비밀번호는 모둠 비밀번호와 다르게 정해 주세요.'); return; }
   }
+  const mePick = $('x-me').value, myPin = $('x-mypin').value;
   const now = Date.now();
   const data = {
     title:str(title, 60), group:str(group, 30), members:membersText, memberList,
@@ -2584,8 +2630,16 @@ $('exForm').addEventListener('submit', async e => {
       const ref = prev ? db.doc('exhibitions/' + prev.id) : db.collection('exhibitions').doc();
       id = ref.id;
       if(sbMode && !prev){ creds.pins[id] = newPin; saveCreds(); }
+      if(sbMode) await p2Track('ex', data, prev ? 'exhibitions/' + prev.id : null, prev ? null : mePick);
       try{ await ref.set(data); }
       catch(e3){ if(sbMode && !prev){ delete creds.pins[id]; saveCreds(); } throw e3; }
+      if(sbMode && !prev){
+        creds.team[id] = newPin; delete creds.pins[id];
+        try{ await sbRpc('register_student', {p_ex:id, p_team:newPin, p_no:mePick, p_name:'', p_new:myPin}); creds.pins[id] = `s:${mePick}:${myPin}`; creds.me[id] = {no:+mePick, name:(memberList.find(m => String(m.no) === mePick) || {}).name || ''}; }
+        catch(_){ setTimeout(() => toast('전시는 만들었어요. ‘이 전시 편집하기’에서 내 이름으로 들어와 주세요.'), 600); }
+        saveCreds();
+      }
+      if(sbMode) p2AfterSave();
       if(!exList.some(x => x.id === id)) exList.push({id, ...data});
     }
     finishDraft('ex');
@@ -2603,7 +2657,7 @@ async function deleteEx(){
       for(const w of works) await db.doc(exPath('works', w.id)).delete();
       for(const w of walls) await db.doc(exPath('walls', w.id)).delete();
       await db.doc('exhibitions/' + id).delete();
-      if(sbMode){ delete creds.pins[id]; saveCreds(); }
+      if(sbMode){ delete creds.pins[id]; delete creds.me[id]; delete creds.team[id]; saveCreds(); }
     }
     exList = exList.filter(x => x.id !== id);
     location.hash = '';
@@ -2736,8 +2790,10 @@ $('form').addEventListener('submit', async e => {
       else { id = 'local' + now; works.push({id, ...data}); }
       refresh();
     } else {
+      if(sbMode) await p2Track('work', data, id ? exPath('works', id) : null);
       const ref = id ? db.doc(exPath('works', id)) : db.collection(exPath('works')).doc();
       id = ref.id; await ref.set(data);
+      if(sbMode) p2AfterSave();
     }
     finishDraft('work'); closeForm(); setTab('hall');
     const tryGo = n => { if(layout && layout.byId[id] && layout.byId[id].dims) goToWork(id); else if(n > 0) setTimeout(() => tryGo(n - 1), 200); };
@@ -2962,7 +3018,7 @@ function renderFb(){
   const root = $('fbRoot'); if(!root) return;
   root.replaceChildren();
   const ex = curEx(); if(!ex) return;
-  if(!myCred()){ root.append(el('p', 'meta', '피드백은 이 전시의 팀원(편집 비밀번호)과 선생님만 볼 수 있어요. 위의 ‘이 전시 편집하기’로 들어와 주세요.')); return; }
+  if(!myCred()){ root.append(el('p', 'meta', '피드백과 글쓴이 기록은 이 전시의 모둠원과 선생님만 볼 수 있어요. 위의 ‘이 전시 편집하기’에서 내 이름으로 들어와 주세요.')); return; }
   const items = fbItems(), memos = items.filter(x => x.type === 'memo'), reqs = items.filter(x => x.type === 'request');
   const replies = items.filter(x => x.type === 'reply');
   const canWrite = isAdmin || sessionOpenFor(ex);
@@ -2983,7 +3039,7 @@ function renderFb(){
       e.preventDefault(); const t = ta.value.trim();
       if(hasBadWords(t)){ er.textContent = BAD_MSG; er.hidden = false; return; }
       b.disabled = true;
-      try{ await putPriv('fb', 'r' + newKey(), {type:'request', text:t, at:Date.now(), done:false}); ta.value = ''; toast('선생님께 피드백을 요청했어요.'); }
+      try{ await putPriv('fb', 'r' + newKey(), {type:'request', text:t, at:Date.now(), done:false, who:p2WhoName()}); ta.value = ''; toast('선생님께 피드백을 요청했어요.'); }
       catch(err){ er.textContent = privError(err); er.hidden = false; }
       finally{ b.disabled = !canWrite; }
     };
@@ -2993,7 +3049,7 @@ function renderFb(){
   if(!reqs.length) rq.append(el('p', 'meta', isAdmin ? '이 전시에서 온 요청이 없습니다.' : '아직 보낸 요청이 없어요.'));
   reqs.slice().reverse().forEach(r => {
     const row = el('div', 'fb-req' + (r.done ? ' done' : ''));
-    row.append(el('span', 'fb-when', fmtAt(r.at || r._at)), el('span', 'fb-txt', r.text || '(내용 없이 요청)'), el('span', 'badge', r.done ? '확인함' : '요청 중'));
+    row.append(el('span', 'fb-when', fmtAt(r.at || r._at) + (r.who ? ' · ' + r.who : '')), el('span', 'fb-txt', r.text || '(내용 없이 요청)'), el('span', 'badge', r.done ? '확인함' : '요청 중'));
     if(isAdmin){
       const t = el('button', 'btn sm', r.done ? '다시 요청 중으로' : '확인함 표시'); t.type = 'button';
       t.onclick = async () => { try{ await putPriv('fb', r.id, {type:'request', text:r.text || '', at:r.at, done:!r.done, from:'student'}); }catch(e){ toast(privError(e)); } };
@@ -3055,7 +3111,7 @@ function renderFb(){
       const b = el('button', 'btn sm', '답글'); b.type = 'submit';
       f.onsubmit = async e => { e.preventDefault(); const t = inp.value.trim(); if(!t) return;
         if(!isAdmin && hasBadWords(t)){ toast(BAD_MSG); return; }
-        try{ await putPriv('fb', 'p' + newKey(), {type:'reply', parent:m.id, text:t, at:Date.now(), from:isAdmin ? 'teacher' : 'student'}); }catch(err){ toast(privError(err)); } };
+        try{ await putPriv('fb', 'p' + newKey(), {type:'reply', parent:m.id, text:t, at:Date.now(), from:isAdmin ? 'teacher' : 'student', who:isAdmin ? '' : p2WhoName()}); }catch(err){ toast(privError(err)); } };
       f.append(inp, b); acts.append(f);
     }
     if(isAdmin){
@@ -3066,7 +3122,7 @@ function renderFb(){
       acts.append(t, d);
     } else if(!m.resolved && canWrite){
       const t = el('button', 'btn sm primary', '고쳤어요'); t.type = 'button';
-      t.onclick = async () => { try{ await putPriv('fb', 'p' + newKey(), {type:'reply', parent:m.id, text:'고쳤어요. 다시 봐 주세요.', at:Date.now(), from:'student'}); toast('선생님께 고쳤다고 알렸어요.'); }catch(e){ toast(privError(e)); } };
+      t.onclick = async () => { try{ await putPriv('fb', 'p' + newKey(), {type:'reply', parent:m.id, text:'고쳤어요. 다시 봐 주세요.', at:Date.now(), from:'student', who:p2WhoName()}); toast('선생님께 고쳤다고 알렸어요.'); }catch(e){ toast(privError(e)); } };
       acts.append(t);
     }
     c.append(acts); ml.append(c);
@@ -3104,16 +3160,16 @@ function scoreView(ex, sd){
   const tbl = el('table', 'score-tbl'); const hd = el('tr'); ['항목', '대상', '점수', '근거'].forEach(h => hd.append(el('th', null, h))); tbl.append(hd);
   const val = v => (v == null || v === '') ? '—' : String(v);
   teamItems.forEach(i => { const s = ((sd.team || {})[i.id]) || {}; const tr = el('tr'); tr.append(el('td', null, i.name), el('td', null, '팀 공통'), el('td', null, `${val(s.score)} / ${i.max}`), el('td', null, s.note || '')); tbl.append(tr); });
-  membersList(ex).forEach(m => indItems.forEach(i => { const s = (((sd.indiv || {})[m.no]) || {})[i.id] || {}; const tr = el('tr'); tr.append(el('td', null, i.name), el('td', null, `${m.no}번 ${m.name}`), el('td', null, `${val(s.score)} / ${i.max}`), el('td', null, s.note || '')); tbl.append(tr); }));
+  membersList(ex).filter(m => isAdmin || String(m.no) === myNo()).forEach(m => indItems.forEach(i => { const s = (((sd.indiv || {})[m.no]) || {})[i.id] || {}; const tr = el('tr'); tr.append(el('td', null, i.name), el('td', null, `${m.no}번 ${m.name}`), el('td', null, `${val(s.score)} / ${i.max}`), el('td', null, s.note || '')); tbl.append(tr); }));
   box.append(tbl);
-  const tot = scoreTotals(ex, sd, items);
+  const tot = scoreTotals(ex, sd, items).filter(t => isAdmin || t.no === myNo());
   box.append(el('p', 'meta', '합계 · ' + tot.map(t => `${t.label} ${t.total}점`).join(' · ')));
   if(sd.comment) box.append(el('p', 'fb-txt', '선생님 의견 · ' + sd.comment));
   return box;
 }
 function scoreTotals(ex, sd, items){
   const team = items.filter(i => i.scope !== 'indiv').reduce((t, i) => t + (+((sd.team || {})[i.id] || {}).score || 0), 0);
-  return membersList(ex).map(m => ({label:`${m.no}번 ${m.name}`, total: team + items.filter(i => i.scope === 'indiv').reduce((t, i) => t + (+((((sd.indiv || {})[m.no]) || {})[i.id] || {}).score || 0), 0)}));
+  return membersList(ex).map(m => ({no:String(m.no), label:`${m.no}번 ${m.name}`, total: team + items.filter(i => i.scope === 'indiv').reduce((t, i) => t + (+((((sd.indiv || {})[m.no]) || {})[i.id] || {}).score || 0), 0)}));
 }
 
 /* =====================================================================
@@ -3499,6 +3555,501 @@ async function collectPdf(btn){
 document.querySelectorAll('#teacherView .tabs [data-ttab]').forEach(b => b.onclick = () => setTTab(b.dataset.ttab));
 $('teacherBtn').onclick = () => { location.hash = 'teacher'; };
 $('teacherBack').onclick = e => { e.preventDefault(); location.hash = ''; };
+
+/* =====================================================================
+   2단계: 학생 개인 비밀번호 · 누가 썼는지 색으로 · 동시에 쓰기 · 붙여넣기 기록
+   ===================================================================== */
+const isSCred = c => typeof c === 'string' && c.startsWith('s:');
+// a team password saved on this device before personal passwords: keep it only to help the first sign-in
+(function migrateCreds(){
+  let ch = false;
+  for(const k of Object.keys(creds.pins)){ if(!isSCred(creds.pins[k])){ creds.team[k] = creds.pins[k]; delete creds.pins[k]; ch = true; } }
+  for(const k of Object.keys(creds.me)){ if(!isSCred(creds.pins[k])){ delete creds.me[k]; ch = true; } }
+  if(ch) saveCreds();
+})();
+const meOf = id => isSCred(creds.pins[id]) ? (creds.me[id] || null) : null;
+const myNo = () => { const m = meOf(curId); return m ? String(m.no) : null; };
+const p2WhoName = () => { const m = meOf(curId); return m ? `${m.no}번 ${m.name}` : ''; };
+const memberName = (ex, no) => { const m = membersOf(ex).find(x => String(x.no) === String(no)); return m ? m.name : ''; };
+const whoLabel = (ex, who) => who === '?' ? '기록 이전' : who === 'T' ? '선생님' : `${who}번 ${memberName(ex, who)}`.trim();
+const AUTH_COLORS = ['#7c3aed', '#c2410c', '#2563eb', '#059669', '#db2777', '#a16207', '#0891b2', '#4d7c0f', '#9333ea', '#dc2626', '#0f766e', '#4338ca'];
+function authColor(ex, who){
+  if(who === '?') return '#9ca3af';
+  if(who === 'T') return '#111827';
+  const i = membersOf(ex).findIndex(m => String(m.no) === String(who));
+  return AUTH_COLORS[(i < 0 ? (+who || 0) : i) % AUTH_COLORS.length];
+}
+
+/* ---------- authorship runs: [[글자 수, 번호], ...] for each tracked field ---------- */
+const EX_TRACK = {title:'x-title', theme:'x-theme', intent:'x-intent'};
+const WORK_TRACK = {title:'f-title', artist:'f-artist', year:'f-year', period:'f-period', medium:'f-medium', note:'f-note', curator:'f-curator'};
+const EX_LABEL = {title:'전시명', theme:'주제', intent:'주제 의도'};
+const WORK_LABEL = {title:'작품명', artist:'작가', year:'제작 연도', period:'시대·사조', medium:'재료·기법', note:'작품 해설', curator:'큐레이터'};
+const FIELD_LABEL_BY_ID = Object.fromEntries([...Object.entries(EX_TRACK).map(([k, v]) => [v, EX_LABEL[k]]), ...Object.entries(WORK_TRACK).map(([k, v]) => [v, WORK_LABEL[k]])]);
+function runsFor(text, runs){
+  text = String(text || '');
+  if(Array.isArray(runs)){
+    let t = 0;
+    const ok = runs.every(r => Array.isArray(r) && Number.isInteger(r[0]) && r[0] > 0 && typeof r[1] === 'string' && (t += r[0], true));
+    if(ok && t === text.length) return runs.map(r => [r[0], r[1]]);
+  }
+  return text.length ? [[text.length, '?']] : [];
+}
+function sliceRuns(runs, a, b){
+  const out = []; let p = 0;
+  for(const [n, w] of runs){ const s = Math.max(a, p), e = Math.min(b, p + n); if(e > s) out.push([e - s, w]); p += n; if(p >= b) break; }
+  return out;
+}
+function mergeRuns(rs){
+  const out = [];
+  rs.forEach(([n, w]) => { if(n <= 0) return; const l = out[out.length - 1]; if(l && l[1] === w) l[0] += n; else out.push([n, w]); });
+  return out;
+}
+function applyEdit(oldT, newT, runs, who){
+  oldT = String(oldT || ''); newT = String(newT || ''); runs = runsFor(oldT, runs);
+  if(oldT === newT) return {runs, add:0, del:0};
+  const m = Math.min(oldT.length, newT.length);
+  let p = 0; while(p < m && oldT[p] === newT[p]) p++;
+  let s = 0; while(s < m - p && oldT[oldT.length - 1 - s] === newT[newT.length - 1 - s]) s++;
+  const add = newT.length - s - p, del = oldT.length - s - p;
+  return {runs:mergeRuns([...sliceRuns(runs, 0, p), [add, who], ...sliceRuns(runs, oldT.length - s, oldT.length)]), add, del};
+}
+
+/* ---------- saving with field-level merge: a field I did not touch takes the newest saved text ---------- */
+const p2Base = {ex:null, work:null};
+const baseOf = (doc, map, path) => ({path, vals:Object.fromEntries(Object.keys(map).map(f => [f, String((doc && doc[f]) ?? '')]))});
+async function fetchDoc(path){
+  try{ const r = await sbGet('path=eq.' + encodeURIComponent(path) + '&select=data'); return r && r[0] ? r[0].data || {} : null; }
+  catch(_){ return null; }
+}
+let p2Conflicts = [];
+async function p2Track(kind, data, path, whoOverride){
+  const map = kind === 'ex' ? EX_TRACK : WORK_TRACK, labels = kind === 'ex' ? EX_LABEL : WORK_LABEL;
+  const base = p2Base[kind] || baseOf(null, map, null);
+  const latest = path ? await fetchDoc(path) : null;
+  const who = whoOverride || myNo() || (isAdmin ? 'T' : '?');
+  const auth = {...((latest && latest._auth) || {})}, log = [], now = Date.now();
+  p2Conflicts = [];
+  for(const f in map){
+    const mine = String(data[f] ?? ''), b = base.vals[f] || '', l = latest ? String(latest[f] ?? '') : b;
+    const lr = runsFor(l, latest && latest._auth && latest._auth[f]);
+    if(mine === b){ data[f] = l; auth[f] = lr; continue; }
+    if(l !== b && l !== mine) p2Conflicts.push(labels[f]);
+    const r = applyEdit(l, mine, lr, who);
+    auth[f] = r.runs;
+    if(r.add || r.del) log.push([who, now, f, r.add, r.del]);
+  }
+  data._auth = auth;
+  data._log = [...((latest && Array.isArray(latest._log)) ? latest._log : []), ...log].slice(-400);
+}
+function p2AfterSave(){
+  if(p2Conflicts.length) toast(`다른 모둠원도 같은 칸(${p2Conflicts.join(', ')})을 고쳤어요. 내 글로 저장했으니 확인해 주세요.`);
+  p2Conflicts = [];
+}
+
+/* remember what the form started from */
+{
+  const oEx = openExForm;
+  openExForm = function(ex){
+    p2Base.ex = baseOf(ex, EX_TRACK, ex ? 'exhibitions/' + ex.id : null);
+    oEx(ex);
+    $('x-meWrap').hidden = !sbMode || !!ex;
+    ['x-mypin', 'x-mypin2'].forEach(i => $(i).value = '');
+    syncMeOpts();
+    p2RenderBusy();
+  };
+  const oW = openForm;
+  openForm = function(w, spot){
+    p2Base.work = baseOf(w, WORK_TRACK, w ? exPath('works', w.id) : null);
+    oW(w, spot);
+    p2RenderBusy();
+  };
+}
+function syncMeOpts(){
+  const s = $('x-me'); if(!s) return;
+  const cur = s.value;
+  const list = readMembers().filter(m => /^\d+$/.test(m.no) && m.name);
+  s.replaceChildren();
+  const o0 = document.createElement('option'); o0.value = ''; o0.textContent = list.length ? '고르기' : '위에 참여 학생을 먼저 적어 주세요'; s.append(o0);
+  list.forEach(m => { const o = document.createElement('option'); o.value = String(+m.no); o.textContent = `${+m.no}번 ${m.name}`; s.append(o); });
+  if([...s.options].some(o => o.value === cur)) s.value = cur;
+}
+$('exForm').addEventListener('input', e => { if(e.target.closest('#x-memberRows')) syncMeOpts(); });
+$('x-memberRows').addEventListener('click', () => setTimeout(syncMeOpts, 0));
+$('x-memberAdd').addEventListener('click', () => setTimeout(syncMeOpts, 0));
+
+/* someone else saved while my form is open: fill in the fields I have not touched */
+{
+  const oR = refresh;
+  refresh = function(){ oR(); p2Live(); };
+}
+function p2Live(){
+  const pull = (kind, map, latest) => {
+    const base = p2Base[kind]; if(!base || !base.path || !latest) return false;
+    let ch = false;
+    for(const f in map){
+      const inp = $(map[f]), l = String(latest[f] ?? '');
+      if(inp && document.activeElement !== inp && inp.value.trim() === base.vals[f] && l !== base.vals[f]){ inp.value = l; base.vals[f] = l; ch = true; }
+    }
+    return ch;
+  };
+  let ch = false;
+  if(!$('exModal').hidden && p2Base.ex && p2Base.ex.path) ch = pull('ex', EX_TRACK, curEx()) || ch;
+  if(!$('modal').hidden && editingId) ch = pull('work', WORK_TRACK, works.find(w => w.id === editingId)) || ch;
+  if(ch) toast('모둠원이 저장한 새 내용을 불러왔어요.');
+}
+
+/* ---------- who is writing where ---------- */
+let p2Here = [], p2PingTarget = null;
+const myCredS = () => isSCred(creds.pins[curId]) ? creds.pins[curId] : null;
+async function p2Ping(target){
+  if(!sbMode || !curId || !myCredS()) return;
+  p2PingTarget = target;
+  try{ await sbRpc('ping', {p_ex:curId, p_cred:myCredS(), p_target:target}); }catch(_){}
+}
+function p2TargetOf(t){
+  if(!t || !t.id) return null;
+  if(t.closest('#exForm')){ const f = Object.keys(EX_TRACK).find(k => EX_TRACK[k] === t.id); return f && p2Base.ex && p2Base.ex.path ? 'ex:' + f : null; }
+  if(t.closest('#form')){ const f = Object.keys(WORK_TRACK).find(k => WORK_TRACK[k] === t.id); return f && editingId ? `w:${editingId}:${f}` : null; }
+  return null;
+}
+document.addEventListener('focusin', e => { const t = p2TargetOf(e.target); if(t && t !== p2PingTarget) p2Ping(t); });
+setInterval(() => { if(p2PingTarget && !document.hidden) p2Ping(p2PingTarget); }, 20000);
+new MutationObserver(() => { if($('exModal').hidden && $('modal').hidden && p2PingTarget){ p2Ping(null); p2PingTarget = null; } })
+  .observe(document.body, {subtree:true, attributes:true, attributeFilter:['hidden']});
+async function p2LoadHere(){
+  if(!sbMode || !curId || !(isAdmin || myCredS()) || document.hidden){ if(!curId) p2Here = []; return; }
+  try{ p2Here = await sbRpc('who_is_here', {p_ex:curId}) || []; }catch(_){ return; }
+  p2RenderBusy(); p2RenderHere();
+}
+setInterval(p2LoadHere, 12000);
+function targetLabel(t){
+  const ex = curEx(); if(!t) return '';
+  const m = t.match(/^ex:(\w+)$/); if(m) return EX_LABEL[m[1]] || '';
+  const w = t.match(/^w:([^:]+):(\w+)$/);
+  if(w){ const wk = works.find(x => x.id === w[1]); return `${wk ? '‘' + (wk.title || '작품') + '’ ' : ''}${WORK_LABEL[w[2]] || ''}`; }
+  return '';
+}
+function p2RenderBusy(){
+  document.querySelectorAll('.p2-busy').forEach(n => n.remove());
+  const ex = curEx(); if(!ex) return;
+  const mine = myNo();
+  p2Here.forEach(h => {
+    if(String(h.no) === mine || !h.target) return;
+    let id = null;
+    const m = h.target.match(/^ex:(\w+)$/), w = h.target.match(/^w:([^:]+):(\w+)$/);
+    if(m && !$('exModal').hidden && p2Base.ex && p2Base.ex.path) id = EX_TRACK[m[1]];
+    if(w && !$('modal').hidden && editingId === w[1]) id = WORK_TRACK[w[2]];
+    const lab = id && document.querySelector(`label[for="${id}"]`); if(!lab) return;
+    const s = el('span', 'p2-busy', `${whoLabel(ex, String(h.no))} 쓰는 중`); s.style.setProperty('--c', authColor(ex, String(h.no)));
+    lab.append(s);
+  });
+}
+function p2RenderHere(){
+  let box = $('p2Here');
+  if(!box){ box = el('div', 'p2-here meta'); box.id = 'p2Here'; $('editGate').after(box); }
+  const ex = curEx();
+  const others = p2Here.filter(h => String(h.no) !== myNo());
+  if(!ex || !others.length){ box.hidden = true; return; }
+  box.replaceChildren(el('span', null, '지금 쓰는 중 · '));
+  others.forEach(h => { const s = el('span', 'p2-chip', whoLabel(ex, String(h.no)) + (h.target ? ` (${targetLabel(h.target)})` : '')); s.style.setProperty('--c', authColor(ex, String(h.no))); box.append(s); });
+  box.hidden = false;
+}
+
+/* ---------- paste attempts (blocked anyway) are recorded for the teacher ---------- */
+let p2PasteAt = 0;
+document.addEventListener('paste', e => {
+  if(!isTextField(e.target) || !sbMode || !curId || !myCredS() || Date.now() - p2PasteAt < 1500) return;
+  p2PasteAt = Date.now();
+  const n = ((e.clipboardData && e.clipboardData.getData('text')) || '').length;
+  sbRpc('log_paste', {p_ex:curId, p_cred:myCredS(), p_field:e.target.id || '', p_len:n}).catch(() => {});
+}, true);
+
+/* ---------- sign-in: my name + my own password (the team password only once, the first time) ---------- */
+let p2Status = {ex:null, set:new Set()};
+async function loadStatus(){
+  try{ const r = await sbRpc('student_status', {p_ex:curId}); p2Status = {ex:curId, set:new Set((r || []).map(String))}; }
+  catch(_){ p2Status = {ex:curId, set:new Set()}; }
+  return p2Status.set;
+}
+function signedIn(no, name, pin){
+  creds.pins[curId] = `s:${no}:${pin}`; creds.me[curId] = {no:+no, name}; saveCreds();
+  updateEditUI(); refresh(); renderExHead(); loadPriv(); p2LoadHere();
+}
+function studentGate(g){
+  const ex = curEx(), me = meOf(curId);
+  if(me){
+    const lock = el('button', 'btn', '나가기'); lock.type = 'button';
+    lock.onclick = () => { p2Ping(null); delete creds.pins[curId]; delete creds.me[curId]; saveCreds(); privCache = []; updateEditUI(); refresh(); renderExHead(); };
+    const who = el('span', 'p2-chip', `${me.no}번 ${me.name}`); who.style.setProperty('--c', authColor(ex, String(me.no)));
+    if(!sessionOpenFor(ex)) g.append(el('span', 'badge warn', '지금은 수업 시간이 아니라 읽기만 할 수 있어요'), who, lock);
+    else g.append(el('span', 'badge', '편집 중'), who, lock);
+    return;
+  }
+  const open = el('button', 'btn primary', '이 전시 편집하기'); open.type = 'button';
+  open.onclick = async () => {
+    g.replaceChildren(el('span', 'meta', '불러오는 중…'));
+    const set = await loadStatus();
+    g.replaceChildren();
+    const f = el('form', 'gate-row p2-login'); f.style.margin = '0';
+    const sel = el('select'); sel.id = 'p2Who'; sel.setAttribute('aria-label', '내 이름');
+    const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.append(o); };
+    add('', '내 이름 고르기');
+    membersOf(ex).filter(m => /^\d+$/.test(String(m.no)) && m.name).sort((a, b) => a.no - b.no).forEach(m => add(String(+m.no), `${+m.no}번 ${m.name}${set.has(String(+m.no)) ? '' : ' · 처음'}`));
+    add('__new', '목록에 내 이름이 없어요');
+    const newNo = el('input'), newName = el('input');
+    newNo.type = 'number'; newNo.min = 1; newNo.max = 99; newNo.placeholder = '번호'; newNo.className = 'numin'; newNo.setAttribute('aria-label', '번호');
+    newName.maxLength = 20; newName.placeholder = '이름'; newName.setAttribute('aria-label', '이름');
+    const team = el('input'), pin = el('input'), pin2 = el('input');
+    [team, pin, pin2].forEach(i => { i.type = 'password'; i.maxLength = 40; });
+    team.placeholder = '모둠 비밀번호'; team.setAttribute('aria-label', '모둠 비밀번호'); team.autocomplete = 'off'; team.value = creds.team[curId] || '';
+    pin.setAttribute('aria-label', '내 비밀번호'); pin2.placeholder = '한 번 더'; pin2.setAttribute('aria-label', '내 비밀번호 확인'); pin2.autocomplete = 'new-password';
+    const help = el('span', 'meta');
+    const ok = el('button', 'btn primary', '들어가기'), no = el('button', 'btn', '취소'); no.type = 'button';
+    const er = el('span', 'err'); er.hidden = true;
+    const say = m => { er.textContent = m; er.hidden = false; ok.disabled = false; };
+    no.onclick = renderGate;
+    const mode = () => sel.value === '__new' ? 'new' : (sel.value && set.has(sel.value)) ? 'login' : sel.value ? 'first' : '';
+    const sync = () => {
+      const md = mode();
+      newNo.hidden = newName.hidden = md !== 'new';
+      team.hidden = pin2.hidden = !(md === 'new' || md === 'first');
+      pin.hidden = !md;
+      pin.placeholder = md === 'login' ? '내 비밀번호' : '내 비밀번호 정하기 (4자 이상)';
+      pin.autocomplete = md === 'login' ? 'current-password' : 'new-password';
+      help.textContent = md === 'login' ? '' : md ? '처음 한 번만 모둠 비밀번호가 필요해요. 내 비밀번호는 나만 알고 있어야 해요.' : '';
+      er.hidden = true;
+    };
+    sel.onchange = () => { sync(); (mode() === 'new' ? newNo : pin).focus(); };
+    f.onsubmit = async ev => {
+      ev.preventDefault(); er.hidden = true;
+      const md = mode(); if(!md) return say('내 이름을 골라 주세요.');
+      ok.disabled = true;
+      try{
+        if(md === 'login'){
+          const r = await sbRpc('check_student', {p_ex:curId, p_no:sel.value, p_pin:pin.value});
+          if(r === 'ok') return signedIn(sel.value, memberName(ex, sel.value), pin.value);
+          if(r === 'unset'){ set.delete(sel.value); sync(); return say('아직 비밀번호를 정하지 않았어요. 모둠 비밀번호와 함께 새로 정해 주세요.'); }
+          return say('비밀번호가 맞지 않아요. 잊었다면 선생님께 초기화를 부탁하세요.');
+        }
+        const n = md === 'new' ? String(Math.round(+newNo.value)) : sel.value;
+        const nm = md === 'new' ? newName.value.trim() : memberName(ex, n);
+        if(md === 'new'){
+          if(!(+n >= 1 && +n <= 99)) return say('번호를 1 ~ 99 사이로 적어 주세요.');
+          if(!nm) return say('이름을 적어 주세요.');
+          if(hasBadWords(nm)) return say(BAD_MSG);
+          const ex0 = membersOf(ex).find(m => String(+m.no) === n);
+          if(ex0) return say(`${n}번은 이미 목록에 있어요 (${ex0.name}). 목록에서 골라 주세요.`);
+        }
+        if(pin.value.length < 4) return say('내 비밀번호를 4자 이상 적어 주세요.');
+        if(pin.value !== pin2.value) return say('두 번 적은 비밀번호가 달라요.');
+        await sbRpc('register_student', {p_ex:curId, p_team:team.value, p_no:n, p_name:nm, p_new:pin.value});
+        creds.team[curId] = team.value;
+        signedIn(n, nm, pin.value);
+        toast(`${n}번 ${nm} 학생, 비밀번호를 정했어요. 다음부터는 내 비밀번호로 들어와요.`);
+      }catch(err){
+        const c = err && err.code;
+        if(c === 'taken'){ await loadStatus(); return say('이미 비밀번호를 정한 번호예요. 내 비밀번호로 들어오거나, 잊었다면 선생님께 말씀하세요.'); }
+        if(c === 'invalid_argument') return say(md === 'login' ? '들어가지 못했어요.' : '모둠 비밀번호가 맞지 않아요. 전시를 만든 친구나 선생님께 물어보세요.');
+        if(c === 'bad_words') return say(BAD_MSG);
+        if(c === 'missing_fn') return say('선생님이 Supabase에 2단계 설정(phase2.sql)을 먼저 실행해야 해요.');
+        say('확인하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
+      }
+    };
+    f.append(sel, newNo, newName, team, pin, pin2, ok, no, help, er); g.append(f); sync(); sel.focus();
+  };
+  g.append(el('span', 'meta', '보기 전용입니다.'), open);
+}
+/* teacher: reset one student's own password */
+function teacherPinsPanel(g){
+  const ex = curEx();
+  const b = el('button', 'btn', '학생 개인 비밀번호 관리'); b.type = 'button';
+  b.onclick = async () => {
+    const set = await loadStatus();
+    const box = el('div', 'p2-pins');
+    const list = membersOf(ex).filter(m => /^\d+$/.test(String(m.no)) && m.name).sort((a, c) => a.no - c.no);
+    if(!list.length) box.append(el('span', 'meta', '참여 학생이 없습니다.'));
+    list.forEach(m => {
+      const n = String(+m.no), row = el('span', 'p2-pinrow');
+      row.append(el('span', null, `${n}번 ${m.name}`), el('span', 'badge' + (set.has(n) ? '' : ' warn'), set.has(n) ? '비밀번호 있음' : '아직 없음'));
+      if(set.has(n)){
+        const r = el('button', 'btn sm', '초기화'); r.type = 'button';
+        r.onclick = async () => {
+          r.disabled = true;
+          try{ await sbRpc('reset_student', {p_admin:creds.admin, p_ex:curId, p_no:n}); toast(`${n}번 ${m.name}: 초기화했어요. 모둠 비밀번호로 새로 정하면 됩니다.`); b.click(); }
+          catch(e){ r.disabled = false; toast(e && e.code === 'missing_fn' ? 'Supabase에 phase2.sql을 먼저 실행해 주세요.' : '초기화하지 못했습니다.'); }
+        };
+        row.append(r);
+      }
+      box.append(row);
+    });
+    const close = el('button', 'btn sm', '닫기'); close.type = 'button'; close.onclick = renderGate; box.append(close);
+    g.replaceChildren(box);
+  };
+  return b;
+}
+{
+  const oG = renderGate;
+  renderGate = function(){
+    if(!sbMode || !curId || !curEx()){ oG(); p2RenderHere(); return; }
+    if(isAdmin){
+      oG();
+      const g = $('editGate');
+      const rb = [...g.querySelectorAll('button')].find(x => x.textContent === '학생 비밀번호 새로 정하기');
+      if(rb) rb.textContent = '모둠 비밀번호 새로 정하기';
+      g.append(teacherPinsPanel(g));
+    } else {
+      const g = $('editGate'); g.replaceChildren(); g.hidden = false;
+      studentGate(g);
+    }
+    p2RenderHere();
+  };
+}
+
+/* ---------- 글쓴이 기록 (피드백 탭) ---------- */
+let p2Color = true;
+function textCount(s){ return String(s || '').replace(/\s/g, '').length; }
+function authStats(ex){
+  const docs = [{d:ex, map:EX_TRACK}, ...works.map(w => ({d:w, map:WORK_TRACK}))];
+  const chars = {}; let total = 0;
+  docs.forEach(({d, map}) => Object.keys(map).forEach(f => {
+    const t = String(d[f] || ''); let p = 0;
+    runsFor(t, d._auth && d._auth[f]).forEach(([n, w]) => { const c = textCount(t.slice(p, p + n)); chars[w] = (chars[w] || 0) + c; total += c; p += n; });
+  }));
+  const days = {};
+  docs.forEach(({d}) => (Array.isArray(d._log) ? d._log : []).forEach(e => {
+    if(!Array.isArray(e) || !Number.isFinite(+e[1])) return;
+    const who = String(e[0]), at = +e[1], dk = new Date(at).toLocaleDateString('ko-KR', {month:'long', day:'numeric', weekday:'short'});
+    const day = days[dk] || (days[dk] = {t:at, who:{}});
+    const s = day.who[who] || (day.who[who] = {a:at, b:at, saves:new Set()});
+    s.a = Math.min(s.a, at); s.b = Math.max(s.b, at); s.saves.add(at);
+    day.t = Math.min(day.t, at);
+  }));
+  return {chars, total, days};
+}
+function runsFrag(ex, text, runs){
+  const frag = document.createDocumentFragment(); let p = 0;
+  runsFor(text, runs).forEach(([n, w]) => {
+    const s = el('span', 'p2-run', text.slice(p, p + n)); s.style.setProperty('--c', authColor(ex, w)); s.title = whoLabel(ex, w);
+    if(w === '?') s.classList.add('old');
+    frag.append(s); p += n;
+  });
+  return frag;
+}
+function authCard(ex){
+  const box = el('section', 'fb-box p2-auth');
+  const head = el('div', 'p2-head'); head.append(el('h3', null, '글쓴이 기록'));
+  const lab = el('label', 'p2-toggle'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = p2Color;
+  cb.onchange = () => { p2Color = cb.checked; renderFb(); };
+  lab.append(cb, document.createTextNode('글쓴이 색 보기'));
+  head.append(lab); box.append(head);
+  if(p2Color) box.append(el('p', 'meta p2-hint', '아래 ‘글에 남긴 메모’의 글에 글쓴이 색이 밑줄로 표시돼요. 글자에 마우스를 올리면 이름이 보여요. (색 보기를 끄면 선생님 메모 표시가 다시 보여요.)'));
+  const st = authStats(ex);
+  const mem = membersOf(ex).filter(m => /^\d+$/.test(String(m.no)) && m.name).sort((a, b) => a.no - b.no).map(m => String(+m.no));
+  const whos = [...mem, ...Object.keys(st.chars).filter(w => !mem.includes(w) && st.chars[w] > 0)];
+  const list = el('div', 'p2-share');
+  whos.forEach(w => {
+    const n = st.chars[w] || 0, pct = st.total ? Math.round(n / st.total * 100) : 0;
+    const row = el('div', 'p2-srow'); row.style.setProperty('--c', authColor(ex, w));
+    const bar = el('div', 'p2-bar'); const fill = el('i'); fill.style.width = pct + '%'; bar.append(fill);
+    row.append(el('span', 'p2-dot'), el('span', 'p2-name', whoLabel(ex, w)), el('span', 'p2-num', `${n}자 · ${pct}%`), bar);
+    list.append(row);
+  });
+  box.append(list);
+  box.append(el('p', 'meta', '공백을 뺀 글자 수예요. 전시명·주제·주제 의도와 모든 작품 정보(작품명·작가·해설 등)를 합쳤어요. ‘기록 이전’은 2단계 전에 쓴 글이에요.'));
+  const dayKeys = Object.keys(st.days).sort((a, b) => st.days[a].t - st.days[b].t);
+  if(dayKeys.length){
+    const tl = el('div', 'p2-days'); tl.append(el('h4', null, '시간대별 기록'));
+    dayKeys.slice(-8).forEach(dk => {
+      tl.append(el('div', 'p2-day', dk));
+      Object.entries(st.days[dk].who).sort((a, b) => a[1].a - b[1].a).forEach(([w, s]) => {
+        const r = el('div', 'p2-drow'); r.style.setProperty('--c', authColor(ex, w));
+        r.append(el('span', 'p2-dot'), el('span', 'p2-name', whoLabel(ex, w)), el('span', 'p2-num', `${hhmm(s.a)}~${hhmm(s.b)} · 저장 ${s.saves.size}번`));
+        tl.append(r);
+      });
+    });
+    box.append(tl);
+  }
+  if(isAdmin){
+    const ps = privCache.filter(x => x.kind === 'paste').map(x => x.data).sort((a, b) => (b.at || 0) - (a.at || 0));
+    const pb = el('div', 'p2-days'); pb.append(el('h4', null, `붙여넣기 시도 ${ps.length}번`));
+    if(!ps.length) pb.append(el('p', 'meta', '없어요.'));
+    ps.slice(0, 30).forEach(p => pb.append(el('div', 'p2-drow', `${fmtAt(p.at)} · ${whoLabel(ex, String(p.no))} · ${p.len || 0}자${FIELD_LABEL_BY_ID[p.field] ? ' · ' + FIELD_LABEL_BY_ID[p.field] : ''}`)));
+    box.append(pb);
+  }
+  return box;
+}
+{
+  const oF = renderFb;
+  renderFb = function(){
+    oF();
+    const root = $('fbRoot'), ex = curEx();
+    if(!root || !ex || !myCred()) return;
+    const first = root.firstChild;
+    root.insertBefore(authCard(ex), first && first.classList && first.classList.contains('score-box') ? first.nextSibling : first);
+    if(!p2Color) return;
+    // colour the texts instead of the memo marks; add 전시명 · 주제 on top
+    const boxes = [...root.querySelectorAll('.fb-text')];
+    boxes.forEach(b => {
+      const d = b.dataset.kind === 'intent' ? ex : works.find(w => w.id === b.dataset.id);
+      const f = b.dataset.kind === 'intent' ? 'intent' : 'note';
+      const t = String((d && d[f]) || ''); const body = b.querySelector('.fb-body');
+      if(t && body){ body.replaceChildren(runsFrag(ex, t, d._auth && d._auth[f])); body.classList.add('p2-colored'); }
+      if(d && b.dataset.kind === 'work'){
+        const extra = el('div', 'p2-fields');
+        ['title', 'artist', 'year', 'period', 'medium', 'curator'].forEach(k => { const v = String(d[k] || ''); if(!v) return; const s = el('span'); s.append(el('b', null, WORK_LABEL[k] + ' '), runsFrag(ex, v, d._auth && d._auth[k])); extra.append(s); });
+        b.querySelector('.fb-label').after(extra);
+      }
+    });
+    if(boxes[0]){
+      ['title', 'theme'].forEach(k => {
+        const v = String(ex[k] || ''); if(!v) return;
+        const b = el('div', 'p2-text'); b.append(el('div', 'fb-label', EX_LABEL[k]));
+        const p = el('p', 'fb-body p2-colored'); p.append(runsFrag(ex, v, ex._auth && ex._auth[k])); b.append(p);
+        boxes[0].before(b);
+      });
+    }
+  };
+}
+
+/* ---------- teacher progress: share of writing per exhibition ---------- */
+tData.workAuth = {};
+{
+  const oL = loadTeacherData;
+  loadTeacherData = async function(){
+    await oL();
+    try{
+      const cols = Object.keys(WORK_TRACK).map(f => `${f}:data->>${f}`).join(',');
+      const rows = await sbGet('collection=like.' + encodeURIComponent('exhibitions/*/works') + '&select=collection,_auth:data->_auth,' + cols);
+      tData.workAuth = {};
+      (rows || []).forEach(r => { const id = r.collection.split('/')[1]; (tData.workAuth[id] = tData.workAuth[id] || []).push(r); });
+    }catch(_){}
+    renderTeacher();
+  };
+  const oP = renderProgress;
+  renderProgress = function(){
+    oP();
+    const tbl = document.querySelector('#tt-progress .prog-tbl'); if(!tbl) return;
+    const rows = [...tbl.rows];
+    const th = el('th', null, '글쓴이 비율'); rows[0].insertBefore(th, rows[0].lastElementChild);
+    exInClass().forEach((ex, i) => {
+      const tr = rows[i + 1]; if(!tr) return;
+      const docs = [{d:ex, map:EX_TRACK}, ...(tData.workAuth[ex.id] || []).map(w => ({d:w, map:WORK_TRACK}))];
+      const chars = {}; let total = 0;
+      docs.forEach(({d, map}) => Object.keys(map).forEach(f => { const t = String(d[f] || ''); let p = 0; runsFor(t, d._auth && d._auth[f]).forEach(([n, w]) => { const c = textCount(t.slice(p, p + n)); chars[w] = (chars[w] || 0) + c; total += c; p += n; }); }));
+      const td = el('td', 'p2-mini');
+      const mem = membersOf(ex).filter(m => /^\d+$/.test(String(m.no)) && m.name).sort((a, b) => a.no - b.no);
+      if(!total) td.textContent = '—';
+      else {
+        const bar = el('div', 'p2-stack');
+        [...mem.map(m => String(+m.no)), '?'].forEach(w => { const n = chars[w] || 0; if(!n) return; const s = el('i'); s.style.width = (n / total * 100) + '%'; s.style.background = authColor(ex, w); s.title = `${whoLabel(ex, w)} ${Math.round(n / total * 100)}%`; bar.append(s); });
+        td.append(bar);
+        td.append(el('div', 'p2-mtext', mem.map(m => `${m.name} ${Math.round((chars[String(+m.no)] || 0) / total * 100)}`).join(' · ')));
+      }
+      tr.insertBefore(td, tr.lastElementChild);
+    });
+  };
+}
 
 boot();
 })();
