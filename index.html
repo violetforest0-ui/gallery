@@ -229,12 +229,57 @@ textarea{min-height:110px;resize:vertical}
 .mem-row span{font-size:14px;flex:none}
 .mem-row .btn{flex:none;white-space:nowrap}
 .gate textarea{flex:1 1 100%;min-height:72px}
+.guide{background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--gilt);border-radius:6px;padding:12px 14px;font-size:13.5px;line-height:1.6;display:flex;flex-direction:column;gap:4px}
+.guide ol{margin:2px 0;padding-left:20px}
+.guide span{color:var(--muted)}
 .grp-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .grp-row select{width:auto;min-width:64px;padding:6px 8px}
 .grp-row span{font-size:14px;margin-right:6px}
 .draft-note{margin:0;font-size:12.5px;color:var(--muted)}
 .draft-note.restored{color:var(--accent);font-weight:500}
 .draft-note button{border:0;background:none;color:var(--accent);text-decoration:underline;padding:0;margin-left:8px;font-size:12.5px}
+.linkbtn{border:0;background:none;color:var(--accent);text-decoration:underline;padding:0 4px;font-size:12.5px;cursor:pointer}
+.badge.warn{color:var(--danger);border-color:var(--danger)}
+.badge.ok{color:var(--accent);border-color:var(--accent)}
+.fb-box{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.fb-box h3{font-size:18px}
+.fb-form{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.fb-form textarea{width:100%}
+.fb-req{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;border-top:1px solid var(--line);padding-top:8px}
+.fb-req.done{opacity:.65}
+.fb-when{font-size:12px;color:var(--muted);font-family:var(--mono)}
+.fb-txt{margin:0;white-space:pre-wrap;flex:1 1 200px}
+.fb-text{border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.fb-label{font-size:12.5px;font-weight:600;color:var(--gilt);margin-bottom:4px}
+.fb-body{margin:0;white-space:pre-wrap;line-height:1.8}
+.fb-body.empty{color:var(--muted)}
+mark.fb-mark{background:#ffe58a;color:inherit;border-radius:2px;cursor:pointer;padding:0 1px}
+mark.fb-mark.done{background:#d7ecd9}
+.fb-compose:not(:empty){margin-top:8px}
+.fb-memo{border-left:3px solid var(--gilt);padding:8px 12px;background:var(--bg);border-radius:0 6px 6px 0;display:flex;flex-direction:column;gap:6px;transition:box-shadow .3s}
+.fb-memo.done{border-left-color:var(--accent);opacity:.8}
+.fb-memo.flash{box-shadow:0 0 0 3px var(--gilt)}
+.fb-memo-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fb-memo blockquote{margin:0;padding:4px 10px;border-left:2px solid var(--line);color:var(--muted);font-size:13.5px}
+.fb-reply{font-size:13.5px;padding-left:10px}
+.fb-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fb-reply-form{display:flex;gap:6px;flex:1 1 260px}
+.fb-reply-form input{flex:1;min-width:0;padding:4px 8px}
+.score-tbl{border-collapse:collapse;width:100%;font-size:14px}
+.score-tbl th,.score-tbl td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.score-tbl th{background:var(--bg);font-weight:600}
+.score-tbl.edit textarea{min-height:34px;width:100%;padding:4px 6px}
+.score-tbl.edit input:not(.numin),.score-tbl.edit select{width:100%;padding:4px 6px}
+.tbar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.tbar select{width:auto;padding:6px 8px}
+.tbl-wrap{overflow-x:auto}
+.prog-tbl{border-collapse:collapse;width:100%;font-size:14px;background:var(--surface)}
+.prog-tbl th,.prog-tbl td{border-bottom:1px solid var(--line);padding:8px;text-align:left;white-space:nowrap}
+.prog-tbl td.strong{font-weight:600;white-space:normal}
+.prog-tbl td.acts{display:flex;gap:4px}
+.col-btns{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.choice.big{font-size:15px;font-weight:600;padding:10px 14px;width:fit-content}
+#teacherView .tt{display:flex;flex-direction:column;gap:14px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100% - 32px);text-align:center}
 .savebar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 14px}
 .save-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 280px}
@@ -291,6 +336,7 @@ textarea{min-height:110px;resize:vertical}
       <div class="actions">
         <button class="btn" id="adminBtn" hidden>선생님 모드</button>
         <button class="btn" id="wordsBtn" hidden>금지어 관리</button>
+        <button class="btn primary" id="teacherBtn" hidden>선생님 관리</button>
         <button class="btn" id="editTitleBtn" hidden>이름 수정</button>
         <button class="btn primary" id="newExBtn">새 전시 만들기</button>
       </div>
@@ -329,6 +375,7 @@ textarea{min-height:110px;resize:vertical}
       <button role="tab" data-tab="intro" aria-selected="true" id="tabbtn-intro" aria-controls="tab-intro">전시 소개</button>
       <button role="tab" data-tab="hall" aria-selected="false" id="tabbtn-hall" aria-controls="tab-hall">전시장</button>
       <button role="tab" data-tab="catalog" aria-selected="false" id="tabbtn-catalog" aria-controls="tab-catalog">도록</button>
+      <button role="tab" data-tab="fb" aria-selected="false" id="tabbtn-fb" aria-controls="tab-fb" hidden>피드백</button>
     </div>
 
     <section id="tab-intro" role="tabpanel" aria-labelledby="tabbtn-intro">
@@ -428,13 +475,54 @@ textarea{min-height:110px;resize:vertical}
       <div class="sec-head"><h2>도록</h2><p id="countLine"></p></div>
       <div class="cards" id="catalog"></div>
     </section>
+
+    <section id="tab-fb" role="tabpanel" aria-labelledby="tabbtn-fb" hidden>
+      <div class="tt" id="fbRoot"></div>
+    </section>
   </main>
+
+  <!-- ===== Teacher dashboard ===== -->
+  <main id="teacherView" hidden>
+    <nav class="crumb"><a href="#" id="teacherBack">← 전시 목록</a></nav>
+    <header class="ex-head"><p class="eyebrow">선생님 관리</p><h1>수업 관리</h1>
+      <p class="theme">진도와 채점, 수업 시간, 평가계획서, 보고서 걷기를 한곳에서 합니다.</p></header>
+    <div class="tabs" role="tablist" aria-label="선생님 관리">
+      <button role="tab" data-ttab="progress" aria-selected="true">진도 · 채점</button>
+      <button role="tab" data-ttab="session" aria-selected="false">수업 시간</button>
+      <button role="tab" data-ttab="rubric" aria-selected="false">평가계획서</button>
+      <button role="tab" data-ttab="collect" aria-selected="false">한 번에 걷기</button>
+    </div>
+    <section class="tt" id="tt-progress"></section>
+    <section class="tt" id="tt-session" hidden></section>
+    <section class="tt" id="tt-rubric" hidden></section>
+    <section class="tt" id="tt-collect" hidden></section>
+  </main>
+</div>
+
+<!-- scoring -->
+<div class="modal" id="scoreModal" hidden>
+  <form class="sheet" id="scoreForm" novalidate style="width:min(860px,100%)">
+    <h2 id="scoreTitle">채점</h2>
+    <div id="scoreBody" class="tt"></div>
+    <label class="choice"><input type="checkbox" id="scoreSent"> 학생에게 보내기 (체크하면 팀이 ‘피드백’ 탭에서 점수를 볼 수 있어요)</label>
+    <p class="err" id="scoreErr" hidden></p>
+    <div class="foot"><button type="button" class="btn" id="scoreCancel">닫기</button><button type="submit" class="btn primary">저장</button></div>
+  </form>
 </div>
 
 <!-- exhibition form -->
 <div class="modal" id="exModal" hidden>
   <form class="sheet" id="exForm" novalidate>
     <h2 id="exFormTitle">새 전시 만들기</h2>
+    <div class="guide">
+      <b>전시명 · 주제 · 주제 의도는 하나의 이야기로 이어져야 해요.</b>
+      <ol>
+        <li><b>전시명</b> — 관람객의 눈길을 끄는 전시의 이름</li>
+        <li><b>주제</b> — 전시명이 무엇을 말하는지 한 문장으로 풀어 쓴 것</li>
+        <li><b>주제 의도</b> — 왜 이 주제를 골랐는지, 어떤 작품을 어떤 순서로 보여 주는지</li>
+      </ol>
+      <span>다 쓴 뒤 세 칸을 이어서 소리 내어 읽어 보세요. 같은 이야기를 하고 있나요? 서로 다른 이야기를 하고 있다면 고쳐 주세요.</span>
+    </div>
     <div class="grid2">
       <div class="field span2"><label for="x-title">전시명 *</label><input id="x-title" maxlength="60" placeholder="예: 빛을 그린 사람들"></div>
       <fieldset class="field span2"><legend>학년 · 반 · 모둠 *</legend>
@@ -449,8 +537,8 @@ textarea{min-height:110px;resize:vertical}
         <div id="x-memberRows" class="mem-list"></div>
         <div><button type="button" class="btn sm" id="x-memberAdd">+ 학생 추가</button></div>
       </fieldset>
-      <div class="field span2"><label for="x-theme">주제 *</label><input id="x-theme" maxlength="120" placeholder="예: 르네상스부터 인상주의까지, 화가들은 빛을 어떻게 다루었나"><small>한 문장으로 적어 주세요. 전시명 아래에 크게 걸립니다.</small></div>
-      <div class="field span2"><label for="x-intent">주제 의도</label><textarea id="x-intent" maxlength="2500" placeholder="왜 이 주제를 골랐는지, 관람객이 무엇을 느끼거나 알게 되길 바라는지, 작품을 어떤 순서와 구성으로 배치했는지 적어 주세요."></textarea></div>
+      <div class="field span2"><label for="x-theme">주제 *</label><input id="x-theme" maxlength="120" placeholder="예: 르네상스부터 인상주의까지, 화가들은 빛을 어떻게 다루었나"><small>한 문장으로 적어 주세요. 전시명과 같은 이야기를 하는지 확인하세요. 전시명 아래에 크게 걸립니다.</small></div>
+      <div class="field span2"><label for="x-intent">주제 의도</label><textarea id="x-intent" maxlength="2500" placeholder="왜 이 주제를 골랐는지, 관람객이 무엇을 느끼거나 알게 되길 바라는지, 작품을 어떤 순서와 구성으로 배치했는지 적어 주세요."></textarea><small>전시명과 주제에서 말한 내용과 이어지게 써 주세요.</small></div>
       <fieldset class="field span2"><legend>전시장 크기</legend><div class="choices" id="x-sizes"></div></fieldset>
       <p class="meta span2" style="margin:0">벽과 바닥 색은 전시장 탭의 ‘색 꾸미기’에서 3D로 보면서 바꿀 수 있습니다.</p>
     </div>
@@ -697,7 +785,8 @@ async function sbRpc(fn, args){
   catch(_){ const e = new Error('network'); e.code = 'unavailable'; throw e; }
   if(!r.ok){
     let m = ''; try{ m = (await r.json()).message || ''; }catch(_){}
-    const e = new Error(m); e.code = /bad words/.test(m) ? 'bad_words' : /Could not find the function|does not exist/i.test(m) ? 'missing_fn' : /denied|bad path/.test(m) ? 'invalid_argument' : /too large/.test(m) ? 'too_large' : 'unavailable'; throw e;
+    if(/closed/.test(m)) setTimeout(() => showStatus(CLOSED_MSG), 0);
+    const e = new Error(m); e.code = /closed/.test(m) ? 'closed' : /bad words/.test(m) ? 'bad_words' : /Could not find the function|does not exist/i.test(m) ? 'missing_fn' : /denied|bad path/.test(m) ? 'invalid_argument' : /too large/.test(m) ? 'too_large' : 'unavailable'; throw e;
   }
   const t = await r.text(); return t ? JSON.parse(t) : null;
 }
@@ -772,7 +861,7 @@ const sbDb = {collection: sbCollection, doc: sbDoc};
 /* who may edit what: the teacher's code opens everything, a student's password opens their own exhibition */
 function updateEditUI(){
   if(!sbMode) return;
-  readOnly = curId ? !(isAdmin || creds.pins[curId]) : false;
+  readOnly = curId ? !(isAdmin || (creds.pins[curId] && sessionOpenFor(curEx()))) : false;
   ['addWorkBtn2', 'editPlanBtn', 'decoBtn', 'moveWorkBtn'].forEach(id => $(id).hidden = readOnly);
   if(readOnly){
     if(planEdit) setPlanEdit(false);
@@ -782,6 +871,8 @@ function updateEditUI(){
   $('adminBtn').hidden = false;
   $('adminBtn').textContent = isAdmin ? '선생님 모드 끝내기' : '선생님 모드';
   $('wordsBtn').hidden = !isAdmin; if(!isAdmin) $('wordsForm').hidden = true;
+  $('teacherBtn').hidden = !isAdmin;
+  if(!isAdmin && location.hash === '#teacher') location.hash = '';
   $('editTitleBtn').hidden = !isAdmin || !$('titleForm').hidden;
   renderGate();
 }
@@ -824,8 +915,9 @@ function renderGate(){
   }
   if(creds.pins[curId]){
     const lock = el('button', 'btn', '편집 잠그기'); lock.type = 'button';
-    lock.onclick = () => { delete creds.pins[curId]; saveCreds(); updateEditUI(); refresh(); };
-    g.append(el('span', 'badge', '편집 중 · 이 기기에서 비밀번호를 기억합니다'), lock);
+    lock.onclick = () => { delete creds.pins[curId]; saveCreds(); updateEditUI(); refresh(); renderExHead(); };
+    if(!sessionOpenFor(curEx())) g.append(el('span', 'badge warn', '지금은 수업 시간이 아니라 읽기만 할 수 있어요'), lock);
+    else g.append(el('span', 'badge', '편집 중 · 이 기기에서 비밀번호를 기억합니다'), lock);
     return;
   }
   const open = el('button', 'btn primary', '이 전시 편집하기'); open.type = 'button';
@@ -844,9 +936,9 @@ function renderGate(){
       try{
         const r = await sbRpc('check_access', {p_ex:curId, p_pin:pin});
         if(r === 'admin'){ creds.admin = pin; isAdmin = true; saveCreds(); }
-        else if(r === 'owner'){ creds.pins[curId] = pin; saveCreds(); }
+        else if(r === 'owner'){ creds.pins[curId] = pin; saveCreds(); loadPriv(); }
         else { er.textContent = '비밀번호가 맞지 않습니다. 잊었다면 선생님께 말씀해 주세요.'; er.hidden = false; ok.disabled = false; return; }
-        updateEditUI(); refresh();
+        updateEditUI(); refresh(); renderExHead();
       }catch(_){ er.textContent = '확인하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'; er.hidden = false; ok.disabled = false; }
     };
     f.append(lab, inp, ok, no, er); g.append(f); inp.focus();
@@ -2178,7 +2270,9 @@ function renderExHead(){
   $('exTitle').textContent = ex ? (ex.title || '제목 없는 전시') : (exReady ? '이 전시를 찾을 수 없습니다' : '불러오는 중…');
   $('exTheme').textContent = ex ? (ex.theme || '') : (exReady ? '삭제되었거나 주소가 바뀌었습니다. 전시 목록으로 돌아가 주세요.' : '');
   document.querySelector('.tabs').hidden = !ex;
-  ['intro', 'hall', 'catalog'].forEach(t => { if(!ex) $('tab-' + t).hidden = true; });
+  ['intro', 'hall', 'catalog', 'fb'].forEach(t => { if(!ex) $('tab-' + t).hidden = true; });
+  $('tabbtn-fb').hidden = !(sbMode && ex && (isAdmin || creds.pins[curId]));
+  if(tab === 'fb' && $('tabbtn-fb').hidden) tab = 'intro';
   if(ex) setTab(tab, true);
   $('hudTitle').textContent = ex ? ex.title : '';
 }
@@ -2218,7 +2312,8 @@ function renderIntro(){
 function setTab(t, quiet){
   tab = t;
   document.querySelectorAll('.tabs [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
-  ['intro', 'hall', 'catalog'].forEach(k => $('tab-' + k).hidden = k !== t);
+  ['intro', 'hall', 'catalog', 'fb'].forEach(k => $('tab-' + k).hidden = k !== t);
+  if(t === 'fb'){ renderFb(); loadPriv(true); privTick(); }
   if(t === 'hall'){ resize(); loop.last = performance.now(); }
   else if(!quiet){ if(planEdit) setPlanEdit(false); if(moveMode) setMoveMode(false); }
 }
@@ -2251,7 +2346,9 @@ function renderLobby(){
 /* ---------- routing ---------- */
 function route(){
   const m = location.hash.match(/^#ex-([A-Za-z0-9_.~-]+)$/);
-  if(m) openEx(m[1]); else showLobby();
+  $('teacherView').hidden = true;
+  if(location.hash === '#teacher'){ if(curId) showLobby(); openTeacher(); }
+  else if(m) openEx(m[1]); else showLobby();
   window.scrollTo(0, 0);
 }
 function showLobby(){
@@ -2266,7 +2363,7 @@ function openEx(id){
   $('lobby').hidden = true; $('exView').hidden = false;
   if(curId !== id){
     unsubs.forEach(u => u()); unsubs = [];
-    curId = id; curSig = ''; selectedId = null; selWallId = null; tab = 'intro';
+    const keepTab = tab === 'fb'; curId = id; curSig = ''; selectedId = null; selWallId = null; tab = keepTab ? 'fb' : 'intro'; privCache = [];
     if(planEdit) setPlanEdit(false);
     if(moveMode) setMoveMode(false);
     if(localMode){
@@ -2289,6 +2386,7 @@ function openEx(id){
   }
   updateEditUI();
   renderExHead(); refresh();
+  if(sbMode && myCred()) loadPriv();
 }
 window.addEventListener('hashchange', route);
 
@@ -2495,7 +2593,7 @@ $('exForm').addEventListener('submit', async e => {
     if(prev){ curSig = ''; renderExHead(); refresh(); }
     else location.hash = 'ex-' + id;
   }catch(e2){
-    err(e2 && e2.code === 'bad_words' ? BAD_MSG : e2 && e2.code === 'invalid_argument' ? (sbMode ? '저장할 권한이 없습니다. 편집 비밀번호를 다시 확인해 주세요.' : '전시를 만들 권한이 없습니다. ‘이 전시 편집하기’에서 비밀번호를 다시 넣어 주세요.') : '저장하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.');
+    err(e2 && e2.code === 'closed' ? CLOSED_MSG : e2 && e2.code === 'bad_words' ? BAD_MSG : e2 && e2.code === 'invalid_argument' ? (sbMode ? '저장할 권한이 없습니다. 편집 비밀번호를 다시 확인해 주세요.' : '전시를 만들 권한이 없습니다. ‘이 전시 편집하기’에서 비밀번호를 다시 넣어 주세요.') : '저장하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.');
   }finally{ btn.disabled = false; }
 });
 async function deleteEx(){
@@ -2646,7 +2744,8 @@ $('form').addEventListener('submit', async e => {
     setTimeout(() => tryGo(20), 150);
   }catch(err){
     const c = err && err.code;
-    if(c === 'bad_words') formErr(BAD_MSG);
+    if(c === 'closed') formErr(CLOSED_MSG);
+    else if(c === 'bad_words') formErr(BAD_MSG);
     else if(c === 'invalid_argument') formErr('작품을 올릴 권한이 없거나 이미지가 너무 큽니다. 선생님께 편집 권한을 요청하거나 더 작은 이미지로 시도해 주세요.');
     else if(c === 'quota_exceeded') formErr('저장 공간이 가득 찼습니다. 선생님께 알려 주세요.');
     else formErr('잠시 연결이 불안정합니다. 다시 눌러 주세요.');
@@ -2712,6 +2811,8 @@ async function boot(){
     }
     if(canEditAll) $('editTitleBtn').hidden = false;
   }
+  db.doc('settings/session').onSnapshot(s => { sessionDoc = s.exists ? s.data() : null; lastOpenSig = ''; updateEditUI(); if(curId){ renderExHead(); } if(!$('teacherView').hidden && tTab === 'session') renderSession(); }, () => {});
+  db.doc('settings/rubric').onSnapshot(s => { rubricDoc = s.exists ? s.data() : null; if(!$('teacherView').hidden && tTab !== 'rubric') renderTeacher(); if(tab === 'fb') renderFb(); }, () => {});
   db.doc('settings/words').onSnapshot(s => { const w = s.exists ? s.data().words : null; badExtra = Array.isArray(w) ? w.filter(x => typeof x === 'string').slice(0, 300) : []; }, () => {});
   db.doc('settings/exhibition').onSnapshot(s => { if(s.exists){ const d = s.data(); applyHallTitle(str(d.title, 60), str(d.subtitle, 140)); } }, () => {});
   db.collection('exhibitions').onSnapshot(snap => {
@@ -2728,7 +2829,7 @@ async function boot(){
   route();
 }
 $('adminBtn').onclick = () => {
-  if(isAdmin){ isAdmin = false; canEditAll = false; creds.admin = null; saveCreds(); updateEditUI(); if(curId) refresh(); else renderLobby(); return; }
+  if(isAdmin){ isAdmin = false; canEditAll = false; creds.admin = null; saveCreds(); updateEditUI(); if(curId){ refresh(); renderExHead(); } else renderLobby(); return; }
   $('adminForm').hidden = false; $('adminErr').hidden = true; $('adminCode').value = ''; $('adminCode').focus();
 };
 $('adminCancel').onclick = () => { $('adminForm').hidden = true; };
@@ -2773,6 +2874,632 @@ const blockPaste = e => { if(!isTextField(e.target)) return; e.preventDefault();
 document.addEventListener('paste', blockPaste, true);
 document.addEventListener('drop', blockPaste, true);
 document.addEventListener('beforeinput', e => { if(/^insertFrom(Paste|Drop|PasteAsQuotation)$/.test(e.inputType)) blockPaste(e); }, true);
+
+/* =====================================================================
+   1단계: 수업 시간에만 쓰기 · 피드백 · 평가계획서 채점 · 한 번에 걷기
+   ===================================================================== */
+let sessionDoc = null, rubricDoc = null, privCache = [], privTimer = 0, privLoading = false;
+const classKeyOf = g => { const m = String(g || '').match(/(\d+)\s*학년\s*(\d+)\s*반/); return m ? m[1] + '-' + m[2] : 'etc'; };
+const classLabel = k => k === 'etc' ? '반 정보 없음' : k.replace(/^(\d+)-(\d+)$/, '$1학년 $2반');
+const sortClassKeys = keys => [...new Set(keys)].sort((a, b) => a === 'etc' ? 1 : b === 'etc' ? -1 : a.localeCompare(b, 'ko', {numeric:true}));
+function classUntil(k){
+  const s = sessionDoc; if(!s || !s.enabled) return Infinity;
+  const own = (s.open || {})[k];
+  const t = own != null ? (Date.parse(own) || 0) : (Date.parse(s.allUntil || '') || 0);   // a class's own setting wins over 'all classes'
+  return t > Date.now() ? t : 0;
+}
+const sessionOn = () => !!(sbMode && sessionDoc && sessionDoc.enabled);
+const sessionOpenFor = ex => !sessionOn() || classUntil(classKeyOf(ex && ex.group)) > 0;
+const CLOSED_MSG = '지금은 수업 시간이 아니라 저장할 수 없어요. 선생님이 수업 시간을 열면 다시 쓸 수 있어요.';
+let lastOpenSig = '';
+setInterval(() => {   // time passing can close a class without any change in the data
+  if(!sessionOn()) return;
+  const sig = exList.map(e => sessionOpenFor(e)).join('');
+  if(sig !== lastOpenSig){ lastOpenSig = sig; updateEditUI(); if(curId) refresh(); if(!$('teacherView').hidden) renderTeacher(); }
+  else if(!$('teacherView').hidden && tTab === 'session') renderSession();
+}, 20000);
+
+const loadScript = (() => { const done = {}; return src => done[src] || (done[src] = new Promise((res, rej) => {
+  const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => { delete done[src]; rej(new Error('load ' + src)); }; document.head.append(s);
+})); })();
+const LIB = {
+  xlsx: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+  jszip: 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
+  docx: 'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js',
+};
+function downloadBlob(blob, name){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+}
+const safeName = s => String(s || '').replace(/[\\/:*?"<>|\n\r\t]+/g, ' ').trim().slice(0, 60) || '전시';
+const newKey = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const membersList = ex => membersOf(ex).filter(m => m.name || m.no).map(m => ({no:String(m.no || ''), name:m.name || ''}));
+const myCred = () => isAdmin ? creds.admin : (creds.pins[curId] || null);
+
+/* ---------- private data (feedback · scores) for the open exhibition ---------- */
+async function loadPriv(force){
+  if(!sbMode || !curId || !myCred() || privLoading) return;
+  privLoading = true;
+  try{ privCache = await sbRpc('list_private', {p_ex:curId, p_pin:myCred()}) || []; }
+  catch(e){ if(force) showStatus('피드백을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.'); }
+  finally{ privLoading = false; }
+  renderFbBadge(); if(tab === 'fb') renderFb();
+}
+function privTick(){ clearInterval(privTimer); privTimer = setInterval(() => { if(!document.hidden && curId && tab === 'fb') loadPriv(); }, 20000); }
+async function putPriv(kind, id, data){ await sbRpc('put_private', {p_kind:kind, p_ex:curId, p_id:id, p_data:data, p_pin:myCred()}); await loadPriv(); }
+async function delPriv(kind, id){ await sbRpc('del_private', {p_kind:kind, p_ex:curId, p_id:id, p_pin:myCred()}); await loadPriv(); }
+const fbItems = () => privCache.filter(x => x.kind === 'fb').map(x => ({id:x.id, ...x.data, _at:x.updated_at}));
+const scoreDoc = () => (privCache.find(x => x.kind === 'score' && x.id === 'main') || {}).data || null;
+function privError(e){
+  const c = e && e.code;
+  return c === 'closed' ? CLOSED_MSG : c === 'bad_words' ? BAD_MSG : c === 'invalid_argument' ? '권한이 없습니다. ‘이 전시 편집하기’에서 비밀번호를 다시 넣어 주세요.' : '저장하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.';
+}
+function renderFbBadge(){
+  const b = $('tabbtn-fb'); if(!b) return;
+  const items = fbItems();
+  const n = isAdmin ? items.filter(x => x.type === 'request' && !x.done).length : items.filter(x => x.type === 'memo' && !x.resolved).length;
+  b.textContent = n ? `피드백 (${n})` : '피드백';
+}
+
+/* text with the teacher's quoted parts marked */
+function markedText(text, quotes){
+  const frag = document.createDocumentFragment(); let rest = String(text || '');
+  const qs = quotes.filter(q => q.quote && rest.includes(q.quote));
+  while(rest){
+    let best = null;
+    qs.forEach(q => { const p = rest.indexOf(q.quote); if(p >= 0 && (!best || p < best.p)) best = {p, q}; });
+    if(!best){ frag.append(rest); break; }
+    if(best.p) frag.append(rest.slice(0, best.p));
+    const m = el('mark', 'fb-mark' + (best.q.resolved ? ' done' : ''), best.q.quote); m.title = best.q.text || ''; m.dataset.memo = best.q.id;
+    m.onclick = () => { const t = document.getElementById('memo-' + best.q.id); if(t){ t.scrollIntoView({behavior:'smooth', block:'center'}); t.classList.add('flash'); setTimeout(() => t.classList.remove('flash'), 1200); } };
+    frag.append(m); rest = rest.slice(best.p + best.q.quote.length); qs.splice(qs.indexOf(best.q), 1);
+  }
+  return frag;
+}
+const fmtAt = t => { const d = new Date(t); return isNaN(d) ? '' : d.toLocaleString('ko-KR', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'}); };
+
+function renderFb(){
+  const root = $('fbRoot'); if(!root) return;
+  root.replaceChildren();
+  const ex = curEx(); if(!ex) return;
+  if(!myCred()){ root.append(el('p', 'meta', '피드백은 이 전시의 팀원(편집 비밀번호)과 선생님만 볼 수 있어요. 위의 ‘이 전시 편집하기’로 들어와 주세요.')); return; }
+  const items = fbItems(), memos = items.filter(x => x.type === 'memo'), reqs = items.filter(x => x.type === 'request');
+  const replies = items.filter(x => x.type === 'reply');
+  const canWrite = isAdmin || sessionOpenFor(ex);
+
+  // score (students see it once sent)
+  const sd = scoreDoc();
+  if(sd && (sd.sent || isAdmin)) root.append(scoreView(ex, sd));
+
+  // requests
+  const rq = el('section', 'fb-box');
+  rq.append(el('h3', null, '피드백 요청'));
+  if(!isAdmin){
+    rq.append(el('p', 'meta', '선생님께 봐 달라고 요청할 때 쓰세요. 궁금한 점이나 고민을 함께 적으면 좋아요.'));
+    const f = el('form', 'fb-form'); const ta = el('textarea'); ta.rows = 2; ta.maxLength = 500; ta.placeholder = '예: 주제 의도와 작품 순서가 잘 이어지는지 봐 주세요.';
+    const b = el('button', 'btn primary', '피드백 요청하기'); b.type = 'submit'; b.disabled = !canWrite;
+    const er = el('span', 'err'); er.hidden = true;
+    f.onsubmit = async e => {
+      e.preventDefault(); const t = ta.value.trim();
+      if(hasBadWords(t)){ er.textContent = BAD_MSG; er.hidden = false; return; }
+      b.disabled = true;
+      try{ await putPriv('fb', 'r' + newKey(), {type:'request', text:t, at:Date.now(), done:false}); ta.value = ''; toast('선생님께 피드백을 요청했어요.'); }
+      catch(err){ er.textContent = privError(err); er.hidden = false; }
+      finally{ b.disabled = !canWrite; }
+    };
+    f.append(ta, b, er); rq.append(f);
+    if(!canWrite) rq.append(el('p', 'meta', CLOSED_MSG));
+  }
+  if(!reqs.length) rq.append(el('p', 'meta', isAdmin ? '이 전시에서 온 요청이 없습니다.' : '아직 보낸 요청이 없어요.'));
+  reqs.slice().reverse().forEach(r => {
+    const row = el('div', 'fb-req' + (r.done ? ' done' : ''));
+    row.append(el('span', 'fb-when', fmtAt(r.at || r._at)), el('span', 'fb-txt', r.text || '(내용 없이 요청)'), el('span', 'badge', r.done ? '확인함' : '요청 중'));
+    if(isAdmin){
+      const t = el('button', 'btn sm', r.done ? '다시 요청 중으로' : '확인함 표시'); t.type = 'button';
+      t.onclick = async () => { try{ await putPriv('fb', r.id, {type:'request', text:r.text || '', at:r.at, done:!r.done, from:'student'}); }catch(e){ toast(privError(e)); } };
+      row.append(t);
+    } else if(!r.done && canWrite){
+      const d = el('button', 'btn sm', '취소'); d.type = 'button';
+      d.onclick = async () => { try{ await delPriv('fb', r.id); }catch(e){ toast(privError(e)); } };
+      row.append(d);
+    }
+    rq.append(row);
+  });
+  root.append(rq);
+
+  // texts to comment on
+  const tx = el('section', 'fb-box');
+  tx.append(el('h3', null, '글에 남긴 메모'));
+  tx.append(el('p', 'meta', isAdmin ? '아래 글에서 메모할 부분을 마우스로 끌어 선택하면 메모 칸이 나타납니다. 표시된 부분을 누르면 해당 메모로 갑니다.'
+    : '선생님이 메모를 남긴 부분은 노란색으로 표시돼요. 누르면 메모로 이동하고, 답글을 달거나 ‘고쳤어요’를 누를 수 있어요.'));
+  const blocks = [{kind:'intent', label:'주제 의도', text:ex.intent || ''}];
+  works.slice().sort(byOrder).forEach(w => blocks.push({kind:'work', id:w.id, label:`작품 해설 · ${w.title || '제목 없음'}`, text:w.note || ''}));
+  blocks.forEach(bk => {
+    const box = el('div', 'fb-text'); box.dataset.kind = bk.kind; if(bk.id) box.dataset.id = bk.id; box.dataset.label = bk.label;
+    box.append(el('div', 'fb-label', bk.label));
+    const p = el('p', 'fb-body');
+    if(bk.text) p.append(markedText(bk.text, memos.filter(m => m.target && m.target.kind === bk.kind && (bk.kind === 'intent' || m.target.id === bk.id))));
+    else { p.textContent = '아직 쓰지 않았어요.'; p.classList.add('empty'); }
+    box.append(p, el('div', 'fb-compose'));
+    tx.append(box);
+  });
+  // general memo (teacher) not tied to a quote
+  if(isAdmin){
+    const g = el('form', 'fb-form'); const ta = el('textarea'); ta.rows = 2; ta.maxLength = 1000; ta.placeholder = '전시 전체에 대한 메모 (특정 부분이 아닌 경우)'; ta.setAttribute('data-allow-paste', '');
+    const b = el('button', 'btn', '전체 메모 남기기'); b.type = 'submit';
+    g.onsubmit = async e => { e.preventDefault(); const t = ta.value.trim(); if(!t) return;
+      try{ await putPriv('fb', 'm' + newKey(), {type:'memo', from:'teacher', text:t, target:{kind:'general', label:'전시 전체'}, at:Date.now(), resolved:false}); ta.value = ''; }catch(err){ toast(privError(err)); } };
+    g.append(ta, b); tx.append(g);
+  }
+  root.append(tx);
+
+  // memo list with replies
+  const ml = el('section', 'fb-box');
+  ml.append(el('h3', null, `메모 목록 (${memos.length})`));
+  if(!memos.length) ml.append(el('p', 'meta', '아직 메모가 없어요.'));
+  memos.slice().sort((a, b) => (a.at || 0) - (b.at || 0)).forEach(m => {
+    const c = el('div', 'fb-memo' + (m.resolved ? ' done' : '')); c.id = 'memo-' + m.id;
+    const head = el('div', 'fb-memo-head');
+    head.append(el('b', null, (m.target && m.target.label) || '메모'), el('span', 'fb-when', fmtAt(m.at || m._at)), el('span', 'badge', m.resolved ? '고쳤어요' : '확인 필요'));
+    c.append(head);
+    if(m.quote) c.append(el('blockquote', null, '“' + m.quote + '”'));
+    c.append(el('p', 'fb-txt', m.text || ''));
+    replies.filter(r => r.parent === m.id).sort((a, b) => (a.at || 0) - (b.at || 0)).forEach(r => {
+      const rr = el('div', 'fb-reply'); rr.append(el('b', null, r.from === 'teacher' ? '선생님' : (r.who ? r.who : '학생')), el('span', null, ' ' + (r.text || '')), el('span', 'fb-when', ' ' + fmtAt(r.at || r._at)));
+      if((isAdmin || (r.from === 'student' && canWrite))){ const d = el('button', 'linkbtn', '삭제'); d.type = 'button'; d.onclick = async () => { try{ await delPriv('fb', r.id); }catch(e){ toast(privError(e)); } }; rr.append(d); }
+      c.append(rr);
+    });
+    const acts = el('div', 'fb-acts');
+    if(isAdmin || canWrite){
+      const f = el('form', 'fb-reply-form'); const inp = el('input'); inp.maxLength = 300; inp.placeholder = '답글';
+      const b = el('button', 'btn sm', '답글'); b.type = 'submit';
+      f.onsubmit = async e => { e.preventDefault(); const t = inp.value.trim(); if(!t) return;
+        if(!isAdmin && hasBadWords(t)){ toast(BAD_MSG); return; }
+        try{ await putPriv('fb', 'p' + newKey(), {type:'reply', parent:m.id, text:t, at:Date.now(), from:isAdmin ? 'teacher' : 'student'}); }catch(err){ toast(privError(err)); } };
+      f.append(inp, b); acts.append(f);
+    }
+    if(isAdmin){
+      const t = el('button', 'btn sm', m.resolved ? '다시 확인 필요로' : '해결됨'); t.type = 'button';
+      t.onclick = async () => { try{ await putPriv('fb', m.id, {...stripMeta(m), resolved:!m.resolved}); }catch(e){ toast(privError(e)); } };
+      const d = el('button', 'btn sm danger', '삭제'); d.type = 'button';
+      d.onclick = async () => { try{ await delPriv('fb', m.id); for(const r of replies.filter(r => r.parent === m.id)) await delPriv('fb', r.id); }catch(e){ toast(privError(e)); } };
+      acts.append(t, d);
+    } else if(!m.resolved && canWrite){
+      const t = el('button', 'btn sm primary', '고쳤어요'); t.type = 'button';
+      t.onclick = async () => { try{ await putPriv('fb', 'p' + newKey(), {type:'reply', parent:m.id, text:'고쳤어요. 다시 봐 주세요.', at:Date.now(), from:'student'}); toast('선생님께 고쳤다고 알렸어요.'); }catch(e){ toast(privError(e)); } };
+      acts.append(t);
+    }
+    c.append(acts); ml.append(c);
+  });
+  root.append(ml);
+}
+const stripMeta = o => { const {id, _at, ...rest} = o; return rest; };
+// teacher: select text in a block to attach a memo there
+document.addEventListener('mouseup', fbSelect); document.addEventListener('touchend', () => setTimeout(fbSelect, 50));
+function fbSelect(){
+  if(!isAdmin || tab !== 'fb') return;
+  const sel = window.getSelection(); if(!sel || sel.isCollapsed) return;
+  const q = sel.toString().replace(/\s+/g, ' ').trim(); if(q.length < 2) return;
+  const node = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement);
+  const box = node && node.closest && node.closest('.fb-text'); if(!box || !box.contains(sel.focusNode)) return;
+  const raw = sel.toString().trim();
+  const comp = box.querySelector('.fb-compose'); comp.replaceChildren();
+  const f = el('form', 'fb-form'); const ta = el('textarea'); ta.rows = 2; ta.maxLength = 1000; ta.placeholder = '이 부분에 대한 메모'; ta.setAttribute('data-allow-paste', '');
+  const b = el('button', 'btn primary', '메모 저장'), x = el('button', 'btn', '취소'); b.type = 'submit'; x.type = 'button';
+  x.onclick = () => comp.replaceChildren();
+  f.onsubmit = async e => { e.preventDefault(); const t = ta.value.trim(); if(!t) return;
+    const target = {kind:box.dataset.kind, label:box.dataset.label}; if(box.dataset.id) target.id = box.dataset.id;
+    try{ await putPriv('fb', 'm' + newKey(), {type:'memo', from:'teacher', text:t, quote:raw.slice(0, 300), target, at:Date.now(), resolved:false}); }catch(err){ toast(privError(err)); } };
+  f.append(el('span', 'meta', '선택한 부분: “' + (raw.length > 60 ? raw.slice(0, 60) + '…' : raw) + '”'), ta, b, x);
+  comp.append(f); ta.focus();
+}
+
+/* score table (exhibition view) */
+function scoreView(ex, sd){
+  const box = el('section', 'fb-box score-box');
+  const items = (rubricDoc && rubricDoc.items) || [];
+  box.append(el('h3', null, isAdmin ? `점수 ${sd.sent ? '(학생에게 보냄)' : '(아직 안 보냄)'}` : '받은 점수'));
+  if(!items.length){ box.append(el('p', 'meta', '평가계획서가 아직 없습니다.')); return box; }
+  const teamItems = items.filter(i => i.scope !== 'indiv'), indItems = items.filter(i => i.scope === 'indiv');
+  const tbl = el('table', 'score-tbl'); const hd = el('tr'); ['항목', '대상', '점수', '근거'].forEach(h => hd.append(el('th', null, h))); tbl.append(hd);
+  const val = v => (v == null || v === '') ? '—' : String(v);
+  teamItems.forEach(i => { const s = ((sd.team || {})[i.id]) || {}; const tr = el('tr'); tr.append(el('td', null, i.name), el('td', null, '팀 공통'), el('td', null, `${val(s.score)} / ${i.max}`), el('td', null, s.note || '')); tbl.append(tr); });
+  membersList(ex).forEach(m => indItems.forEach(i => { const s = (((sd.indiv || {})[m.no]) || {})[i.id] || {}; const tr = el('tr'); tr.append(el('td', null, i.name), el('td', null, `${m.no}번 ${m.name}`), el('td', null, `${val(s.score)} / ${i.max}`), el('td', null, s.note || '')); tbl.append(tr); }));
+  box.append(tbl);
+  const tot = scoreTotals(ex, sd, items);
+  box.append(el('p', 'meta', '합계 · ' + tot.map(t => `${t.label} ${t.total}점`).join(' · ')));
+  if(sd.comment) box.append(el('p', 'fb-txt', '선생님 의견 · ' + sd.comment));
+  return box;
+}
+function scoreTotals(ex, sd, items){
+  const team = items.filter(i => i.scope !== 'indiv').reduce((t, i) => t + (+((sd.team || {})[i.id] || {}).score || 0), 0);
+  return membersList(ex).map(m => ({label:`${m.no}번 ${m.name}`, total: team + items.filter(i => i.scope === 'indiv').reduce((t, i) => t + (+((((sd.indiv || {})[m.no]) || {})[i.id] || {}).score || 0), 0)}));
+}
+
+/* =====================================================================
+   선생님 관리 화면
+   ===================================================================== */
+let tTab = 'progress', tData = {priv:[], workCount:{}, loadedAt:0}, tClass = '';
+function openTeacher(){ if(!isAdmin){ location.hash = ''; return; } $('lobby').hidden = true; $('exView').hidden = true; $('teacherView').hidden = false; setTTab(tTab); loadTeacherData(); }
+function setTTab(t){
+  tTab = t;
+  document.querySelectorAll('#teacherView .tabs [data-ttab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.ttab === t)));
+  ['progress', 'session', 'rubric', 'collect'].forEach(k => $('tt-' + k).hidden = k !== t);
+  renderTeacher();
+}
+async function loadTeacherData(){
+  try{
+    const [priv, wk] = await Promise.all([sbRpc('list_private_all', {p_admin:creds.admin}), sbGet('collection=like.' + encodeURIComponent('exhibitions/*/works') + '&select=collection')]);
+    tData.priv = priv || []; tData.workCount = {};
+    (wk || []).forEach(r => { const id = r.collection.split('/')[1]; tData.workCount[id] = (tData.workCount[id] || 0) + 1; });
+    tData.loadedAt = Date.now();
+  }catch(e){ showStatus('선생님 관리 자료를 불러오지 못했습니다. 선생님 모드를 다시 켜 보세요.'); }
+  renderTeacher();
+}
+function renderTeacher(){
+  if($('teacherView').hidden) return;
+  if(tTab === 'progress') renderProgress();
+  else if(tTab === 'session') renderSession();
+  else if(tTab === 'rubric') renderRubric();
+  else if(tTab === 'collect') renderCollect();
+}
+const classOptions = (sel, withAll) => {
+  const keys = sortClassKeys(exList.map(e => classKeyOf(e.group)));
+  sel.replaceChildren();
+  if(withAll){ const o = document.createElement('option'); o.value = ''; o.textContent = '모든 반'; sel.append(o); }
+  keys.forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = classLabel(k); sel.append(o); });
+  sel.value = keys.includes(tClass) || !withAll ? tClass : '';
+};
+const exInClass = () => exList.filter(e => !tClass || classKeyOf(e.group) === tClass)
+  .sort((a, b) => String(a.group || '').localeCompare(String(b.group || ''), 'ko', {numeric:true}) || (a.createdAt || 0) - (b.createdAt || 0));
+const privOf = (exId, kind) => tData.priv.filter(p => p.ex === exId && (!kind || p.kind === kind));
+
+function renderProgress(){
+  const root = $('tt-progress'); root.replaceChildren();
+  const bar = el('div', 'tbar');
+  const sel = el('select'); sel.setAttribute('aria-label', '반 고르기'); classOptions(sel, true); sel.onchange = () => { tClass = sel.value; renderProgress(); };
+  const reload = el('button', 'btn', '새로 고침'); reload.onclick = loadTeacherData;
+  const xOut = el('button', 'btn', '점수표 엑셀 받기'); xOut.onclick = exportScores;
+  const xIn = el('button', 'btn', '점수표 엑셀 올리기'); const fileIn = el('input'); fileIn.type = 'file'; fileIn.accept = '.xlsx,.xls'; fileIn.className = 'sr';
+  xIn.onclick = () => fileIn.click(); fileIn.onchange = e => { const f = e.target.files[0]; e.target.value = ''; if(f) importScores(f); };
+  const sendAll = el('button', 'btn primary', '채점한 것 모두 보내기'); sendAll.onclick = sendAllScores;
+  bar.append(sel, reload, xOut, xIn, fileIn, sendAll);
+  root.append(bar);
+  if(!(rubricDoc && rubricDoc.items && rubricDoc.items.length)) root.append(el('p', 'status', '평가계획서가 아직 없습니다. ‘평가계획서’ 탭에서 먼저 항목을 만들어 주세요.'));
+  const list = exInClass();
+  if(!list.length){ root.append(el('p', 'meta', '전시가 없습니다.')); return; }
+  const tbl = el('table', 'prog-tbl'); const hd = el('tr');
+  ['반·모둠', '전시명', '참여 학생', '작품', '피드백 요청', '메모', '점수', ''].forEach(h => hd.append(el('th', null, h))); tbl.append(hd);
+  list.forEach(ex => {
+    const fb = privOf(ex.id, 'fb').map(p => p.data), sc = (privOf(ex.id, 'score')[0] || {}).data;
+    const openReq = fb.filter(d => d.type === 'request' && !d.done).length, memos = fb.filter(d => d.type === 'memo'), openMemo = memos.filter(d => !d.resolved).length;
+    const fixed = fb.filter(d => d.type === 'reply' && d.from === 'student').length;
+    const tr = el('tr');
+    tr.append(el('td', null, ex.group || '—'), el('td', 'strong', ex.title || '제목 없음'), el('td', null, String(membersList(ex).length) + '명'), el('td', null, String(tData.workCount[ex.id] || 0) + '점'));
+    const rq = el('td'); if(openReq) rq.append(el('span', 'badge warn', `요청 ${openReq}`)); else rq.textContent = '—'; tr.append(rq);
+    tr.append(el('td', null, memos.length ? `${memos.length}개 (확인 필요 ${openMemo}${fixed ? ', 학생 답글 ' + fixed : ''})` : '—'));
+    tr.append(el('td', null, !sc ? '미채점' : sc.sent ? '보냄' : '채점함 (안 보냄)'));
+    const act = el('td', 'acts'); const s = el('button', 'btn sm', '채점'); s.onclick = () => openScore(ex);
+    const o = el('button', 'btn sm', '열기'); o.onclick = () => { location.hash = 'ex-' + ex.id; };
+    const f = el('button', 'btn sm', '피드백'); f.onclick = () => { tab = 'fb'; location.hash = 'ex-' + ex.id; };
+    act.append(s, f, o); tr.append(act); tbl.append(tr);
+  });
+  const wrap = el('div', 'tbl-wrap'); wrap.append(tbl); root.append(wrap);
+  root.append(el('p', 'meta', `불러온 시각 ${tData.loadedAt ? hhmm(tData.loadedAt) : '—'} · 학생 화면은 학생이 새로 고치거나 20초 안에 반영됩니다.`));
+}
+
+/* --- scoring modal --- */
+let scoringEx = null;
+function openScore(ex){
+  const items = (rubricDoc && rubricDoc.items) || [];
+  if(!items.length){ toast('먼저 평가계획서를 만들어 주세요.'); setTTab('rubric'); return; }
+  scoringEx = ex;
+  const sd = (privOf(ex.id, 'score')[0] || {}).data || {team:{}, indiv:{}, sent:false};
+  const body = $('scoreBody'); body.replaceChildren();
+  $('scoreTitle').textContent = `채점 · ${ex.group || ''} ${ex.title || ''}`;
+  const team = items.filter(i => i.scope !== 'indiv'), ind = items.filter(i => i.scope === 'indiv'), mem = membersList(ex);
+  const mkRow = (label, item, cur, key) => {
+    const tr = el('tr'); tr.append(el('td', null, label), el('td', null, item.name + (item.desc ? '' : '')));
+    const sc = el('input'); sc.type = 'number'; sc.min = 0; sc.max = item.max; sc.step = 'any'; sc.className = 'numin'; sc.value = cur.score ?? ''; sc.dataset.key = key; sc.dataset.item = item.id; sc.dataset.f = 'score';
+    const nt = el('textarea'); nt.rows = 1; nt.maxLength = 600; nt.value = cur.note || ''; nt.dataset.key = key; nt.dataset.item = item.id; nt.dataset.f = 'note'; nt.setAttribute('data-allow-paste', ''); nt.placeholder = '채점 근거';
+    const tdS = el('td'); tdS.append(sc, el('span', 'meta', ' / ' + item.max)); const tdN = el('td'); tdN.append(nt);
+    tr.append(tdS, tdN); if(item.desc) tr.title = item.desc; return tr;
+  };
+  const tbl = el('table', 'score-tbl edit'); const hd = el('tr'); ['대상', '항목', '점수', '근거'].forEach(h => hd.append(el('th', null, h))); tbl.append(hd);
+  team.forEach(i => tbl.append(mkRow('팀 공통', i, ((sd.team || {})[i.id]) || {}, 'team')));
+  if(ind.length && !mem.length) body.append(el('p', 'status', '이 전시에 참여 학생(번호·이름)이 적혀 있지 않아 개인별 항목을 채점할 수 없습니다.'));
+  mem.forEach(m => ind.forEach(i => tbl.append(mkRow(`${m.no}번 ${m.name}`, i, (((sd.indiv || {})[m.no]) || {})[i.id] || {}, 'm:' + m.no))));
+  body.append(tbl);
+  const cm = el('div', 'field'); const cl = el('label', null, '전체 의견 (선택)'); const ct = el('textarea'); ct.id = 'scoreComment'; ct.rows = 2; ct.maxLength = 1000; ct.value = sd.comment || ''; ct.setAttribute('data-allow-paste', '');
+  cl.htmlFor = 'scoreComment'; cm.append(cl, ct); body.append(cm);
+  $('scoreSent').checked = !!sd.sent; $('scoreErr').hidden = true;
+  $('scoreModal').hidden = false;
+}
+$('scoreCancel').onclick = () => { $('scoreModal').hidden = true; scoringEx = null; };
+$('scoreForm').addEventListener('submit', async e => {
+  e.preventDefault(); const ex = scoringEx; if(!ex) return;
+  const items = (rubricDoc && rubricDoc.items) || [];
+  const out = {team:{}, indiv:{}, sent:$('scoreSent').checked, comment:$('scoreComment').value.trim(), updatedAt:Date.now()};
+  let bad = '';
+  document.querySelectorAll('#scoreBody [data-key]').forEach(n => {
+    const item = items.find(i => i.id === n.dataset.item); if(!item) return;
+    let tgt;
+    if(n.dataset.key === 'team') tgt = out.team[item.id] = out.team[item.id] || {};
+    else { const no = n.dataset.key.slice(2); out.indiv[no] = out.indiv[no] || {}; tgt = out.indiv[no][item.id] = out.indiv[no][item.id] || {}; }
+    if(n.dataset.f === 'score'){ if(n.value === '') return; const v = +n.value; if(!(v >= 0 && v <= item.max)) bad = `‘${item.name}’ 점수는 0 ~ ${item.max} 사이로 적어 주세요.`; tgt.score = v; }
+    else if(n.value.trim()) tgt.note = n.value.trim();
+  });
+  if(bad){ $('scoreErr').textContent = bad; $('scoreErr').hidden = false; return; }
+  if(out.sent) out.sentAt = Date.now();
+  try{
+    await sbRpc('put_private', {p_kind:'score', p_ex:ex.id, p_id:'main', p_data:out, p_pin:creds.admin});
+    $('scoreModal').hidden = true; scoringEx = null; toast(out.sent ? '저장하고 학생에게 보냈어요.' : '저장했어요. 아직 학생에게는 보이지 않아요.');
+    await loadTeacherData(); if(curId === ex.id) loadPriv();
+  }catch(err){ $('scoreErr').textContent = '저장하지 못했습니다. 다시 눌러 주세요.'; $('scoreErr').hidden = false; }
+});
+async function sendAllScores(){
+  const list = exInClass().map(ex => ({ex, sd:(privOf(ex.id, 'score')[0] || {}).data})).filter(x => x.sd && !x.sd.sent);
+  if(!list.length){ toast('보낼 점수가 없어요. (채점했지만 안 보낸 전시가 없음)'); return; }
+  try{ for(const {ex, sd} of list) await sbRpc('put_private', {p_kind:'score', p_ex:ex.id, p_id:'main', p_data:{...sd, sent:true, sentAt:Date.now()}, p_pin:creds.admin}); toast(`${list.length}개 전시의 점수를 보냈어요.`); }
+  catch(e){ toast('일부를 보내지 못했습니다. 다시 시도해 주세요.'); }
+  loadTeacherData();
+}
+
+/* --- Excel score sheet --- */
+async function exportScores(){
+  const items = (rubricDoc && rubricDoc.items) || [];
+  if(!items.length){ toast('먼저 평가계획서를 만들어 주세요.'); return; }
+  try{ await loadScript(LIB.xlsx); }catch(e){ toast('엑셀 도구를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'); return; }
+  const head = ['전시ID(고치지 마세요)', '반·모둠', '전시명', '번호', '이름', ...items.map(i => `${i.name} [${i.scope === 'indiv' ? '개인' : '팀'}·${i.max}점]`), '합계'];
+  const rows = [head];
+  exInClass().forEach(ex => {
+    const sd = (privOf(ex.id, 'score')[0] || {}).data || {};
+    const mem = membersList(ex); (mem.length ? mem : [{no:'', name:'(참여 학생 없음)'}]).forEach(m => {
+      const vals = items.map(i => { const s = i.scope === 'indiv' ? ((((sd.indiv || {})[m.no]) || {})[i.id] || {}).score : (((sd.team || {})[i.id]) || {}).score; return s == null ? '' : s; });
+      rows.push([ex.id, ex.group || '', ex.title || '', m.no ? +m.no : '', m.name, ...vals, vals.reduce((t, v) => t + (+v || 0), 0)]);
+    });
+  });
+  const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = head.map((h, i) => ({wch: i === 0 ? 14 : i === 2 ? 24 : Math.max(8, Math.min(22, String(h).length + 2))}));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, '점수표');
+  const d = new Date(), p2 = n => String(n).padStart(2, '0');
+  XLSX.writeFile(wb, `점수표_${tClass ? classLabel(tClass).replace(/ /g, '') + '_' : ''}${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}.xlsx`);
+}
+async function importScores(file){
+  const items = (rubricDoc && rubricDoc.items) || [];
+  if(!items.length){ toast('먼저 평가계획서를 만들어 주세요.'); return; }
+  try{ await loadScript(LIB.xlsx); }catch(e){ toast('엑셀 도구를 불러오지 못했습니다.'); return; }
+  let rows;
+  try{ const wb = XLSX.read(await file.arrayBuffer(), {type:'array'}); rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, defval:''}); }
+  catch(e){ toast('엑셀 파일을 읽지 못했습니다.'); return; }
+  const head = rows[0] || [];
+  const col = items.map(i => head.findIndex(h => String(h).startsWith(i.name + ' [')));
+  if(String(head[0]).indexOf('전시ID') !== 0 || col.every(c => c < 0)){ toast('이 사이트에서 받은 점수표 양식이 아닙니다. ‘점수표 엑셀 받기’로 받은 파일에 점수를 적어 올려 주세요.'); return; }
+  const byEx = {};
+  let bad = 0;
+  rows.slice(1).forEach(r => {
+    const exId = String(r[0] || '').trim(); const ex = exList.find(e => e.id === exId); if(!ex) return;
+    const prev = (privOf(exId, 'score')[0] || {}).data || {};
+    const sd = byEx[exId] || (byEx[exId] = {team:{...(prev.team || {})}, indiv:JSON.parse(JSON.stringify(prev.indiv || {})), sent:!!prev.sent, comment:prev.comment || ''});
+    const no = String(r[3] ?? '').trim();
+    items.forEach((i, k) => {
+      if(col[k] < 0) return; const raw = r[col[k]]; if(raw === '' || raw == null) return;
+      const v = +raw; if(!(v >= 0 && v <= i.max)){ bad++; return; }
+      if(i.scope === 'indiv'){ if(!no) return; sd.indiv[no] = sd.indiv[no] || {}; sd.indiv[no][i.id] = {...(sd.indiv[no][i.id] || {}), score:v}; }
+      else sd.team[i.id] = {...(sd.team[i.id] || {}), score:v};
+    });
+  });
+  const ids = Object.keys(byEx);
+  if(!ids.length){ toast('점수를 넣을 전시를 찾지 못했습니다.'); return; }
+  try{ for(const id of ids) await sbRpc('put_private', {p_kind:'score', p_ex:id, p_id:'main', p_data:{...byEx[id], updatedAt:Date.now()}, p_pin:creds.admin}); }
+  catch(e){ toast('일부 점수를 저장하지 못했습니다. 다시 올려 주세요.'); }
+  toast(`${ids.length}개 전시의 점수를 넣었어요.${bad ? ` 배점을 벗어난 칸 ${bad}개는 건너뛰었어요.` : ''} 학생에게 보내려면 ‘채점한 것 모두 보내기’를 누르세요.`);
+  loadTeacherData();
+}
+
+/* --- class time --- */
+async function saveSession(next){
+  try{ await db.doc('settings/session').set(next); sessionDoc = next; lastOpenSig = ''; renderSession(); updateEditUI(); }
+  catch(e){ toast('저장하지 못했습니다. 선생님 모드를 다시 켜 보세요.'); }
+}
+function renderSession(){
+  const root = $('tt-session'); if(!root) return; root.replaceChildren();
+  const s = sessionDoc || {enabled:false, open:{}};
+  const sw = el('label', 'choice big'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!s.enabled;
+  cb.onchange = () => saveSession({...s, enabled:cb.checked, open:s.open || {}});
+  sw.append(cb, document.createTextNode(' 수업 시간에만 쓰기 사용'));
+  root.append(sw, el('p', 'meta', s.enabled ? '켜져 있어요. 아래에서 연 반만 학생이 쓸 수 있고, 닫힌 반은 읽기만 할 수 있어요. (선생님은 언제나 쓸 수 있어요)' : '꺼져 있어요. 지금은 학생이 언제나 쓸 수 있어요.'));
+  if(!s.enabled) return;
+  const now = Date.now();
+  const untilOf = mins => mins === 'today' ? new Date(new Date().setHours(23, 59, 0, 0)).toISOString() : new Date(now + mins*60000).toISOString();
+  const openFor = (keys, mins) => { const open = {...(s.open || {})}; const until = untilOf(mins); keys.forEach(k => open[k] = until); saveSession({...s, open}); };
+  const closeFor = keys => { const open = {...(s.open || {})}; keys.forEach(k => { open[k] = new Date(0).toISOString(); }); saveSession({...s, open, allUntil:null}); };
+  const keys = sortClassKeys(exList.map(e => classKeyOf(e.group)).concat(Object.keys(s.open || {})));
+  const allBar = el('div', 'tbar');
+  const mins = el('input'); mins.type = 'number'; mins.min = 5; mins.max = 600; mins.value = 50; mins.className = 'numin'; mins.setAttribute('aria-label', '열어 둘 시간(분)');
+  const oa = el('button', 'btn primary', '모든 반 열기'); oa.onclick = () => saveSession({...s, open:{}, allUntil:untilOf(Math.max(5, +mins.value || 50))});
+  const ca = el('button', 'btn', '모든 반 닫기'); ca.onclick = () => saveSession({...s, open:{}, allUntil:null});
+  allBar.append(el('span', null, '열어 둘 시간'), mins, el('span', null, '분'), oa, ca);
+  root.append(allBar);
+  const allT = Date.parse(s.allUntil || '') || 0;
+  if(allT > now) root.append(el('p', 'badge ok', `모든 반 열림 · ${new Date(allT).toLocaleTimeString('ko-KR', {hour:'2-digit', minute:'2-digit'})}까지 (새로 전시를 만드는 반도 포함)`));
+  // open a class that has no exhibition yet (so its students can create their first one)
+  const addBar = el('div', 'tbar'); const gs = el('select'), cs = el('select');
+  gs.setAttribute('aria-label', '학년'); cs.setAttribute('aria-label', '반');
+  for(let i = 1; i <= 3; i++){ const o = document.createElement('option'); o.value = i; o.textContent = i + '학년'; gs.append(o); }
+  for(let i = 1; i <= 15; i++){ const o = document.createElement('option'); o.value = i; o.textContent = i + '반'; cs.append(o); }
+  const ob = el('button', 'btn', '이 반 열기'); ob.onclick = () => openFor([gs.value + '-' + cs.value], Math.max(5, +mins.value || 50));
+  addBar.append(el('span', null, '반 골라서 열기'), gs, cs, ob);
+  root.append(addBar);
+  const tbl = el('table', 'prog-tbl'); const hd = el('tr'); ['반', '상태', ''].forEach(h => hd.append(el('th', null, h))); tbl.append(hd);
+  if(!keys.length) root.append(el('p', 'meta', '아직 전시가 없어 반 목록이 없습니다. 학생이 전시를 만들면 반이 나타나요.'));
+  keys.forEach(k => {
+    const until = classUntil(k), tr = el('tr');
+    tr.append(el('td', 'strong', classLabel(k)));
+    const st = el('td'); st.append(until ? el('span', 'badge ok', `열림 · ${new Date(until).toLocaleTimeString('ko-KR', {hour:'2-digit', minute:'2-digit'})}까지 (${Math.max(1, Math.round((until - now)/60000))}분 남음)`) : el('span', 'badge', '닫힘 (읽기만)'));
+    tr.append(st);
+    const a = el('td', 'acts');
+    const o1 = el('button', 'btn sm primary', `${Math.max(5, +mins.value || 50)}분 열기`); o1.onclick = () => openFor([k], Math.max(5, +mins.value || 50));
+    const o2 = el('button', 'btn sm', '오늘 하루 열기'); o2.onclick = () => openFor([k], 'today');
+    const c1 = el('button', 'btn sm', '닫기'); c1.onclick = () => closeFor([k]);
+    a.append(o1, o2, c1); tr.append(a); tbl.append(tr);
+  });
+  root.append(tbl, el('p', 'meta', '열어 둔 시간이 지나면 자동으로 닫혀요. 학생 화면에는 20초 안에 반영됩니다. ‘반 정보 없음’은 학년·반을 고르지 않은 예전 전시예요.'));
+}
+
+/* --- rubric (evaluation plan) --- */
+let rubricDraft = null;
+function renderRubric(){
+  const root = $('tt-rubric'); root.replaceChildren();
+  if(!rubricDraft) rubricDraft = JSON.parse(JSON.stringify(rubricDoc || {title:'', items:[]}));
+  const r = rubricDraft;
+  root.append(el('p', 'meta', '평가계획서의 항목을 적어 주세요. ‘팀 공통’은 모둠 전체가 같은 점수를, ‘개인별’은 학생마다 따로 점수를 받습니다. 채점을 시작한 뒤에는 항목을 지우지 않는 게 좋아요.'));
+  const tf = el('div', 'field'); const tl = el('label', null, '평가 이름'); const ti = el('input'); ti.id = 'rb-title'; ti.maxLength = 80; ti.value = r.title || ''; ti.placeholder = '예: 2학기 미술 감상 수행평가 · 가상 전시 기획';
+  ti.setAttribute('data-allow-paste', ''); tl.htmlFor = 'rb-title'; ti.oninput = () => r.title = ti.value; tf.append(tl, ti); root.append(tf);
+  const tbl = el('table', 'score-tbl edit'); const hd = el('tr'); ['항목', '대상', '배점', '채점 기준', ''].forEach(h => hd.append(el('th', null, h))); tbl.append(hd);
+  r.items.forEach((it, idx) => {
+    const tr = el('tr');
+    const n = el('input'); n.value = it.name || ''; n.maxLength = 40; n.placeholder = '예: 주제와 작품 선정의 일관성'; n.setAttribute('data-allow-paste', ''); n.oninput = () => it.name = n.value;
+    const sc = el('select'); [['team', '팀 공통'], ['indiv', '개인별']].forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sc.append(o); }); sc.value = it.scope === 'indiv' ? 'indiv' : 'team'; sc.onchange = () => it.scope = sc.value;
+    const mx = el('input'); mx.type = 'number'; mx.min = 1; mx.max = 100; mx.className = 'numin'; mx.value = it.max || 10; mx.oninput = () => it.max = +mx.value;
+    const ds = el('textarea'); ds.rows = 2; ds.maxLength = 500; ds.value = it.desc || ''; ds.placeholder = '상: … / 중: … / 하: …'; ds.setAttribute('data-allow-paste', ''); ds.oninput = () => it.desc = ds.value;
+    const del = el('button', 'btn sm danger', '삭제'); del.type = 'button'; del.onclick = () => { r.items.splice(idx, 1); renderRubric(); };
+    [n, sc, mx, ds, del].forEach(x => { const td = el('td'); td.append(x); tr.append(td); });
+    tbl.append(tr);
+  });
+  root.append(tbl);
+  const total = r.items.reduce((t, i) => t + (+i.max || 0), 0);
+  const bar = el('div', 'tbar');
+  const add = el('button', 'btn', '+ 항목 추가'); add.onclick = () => { r.items.push({id:'i' + newKey(), name:'', scope:'team', max:10, desc:''}); renderRubric(); };
+  const save = el('button', 'btn primary', '평가계획서 저장');
+  save.onclick = async () => {
+    const items = r.items.map(i => ({id:i.id || ('i' + newKey()), name:str(String(i.name || '').trim(), 40), scope:i.scope === 'indiv' ? 'indiv' : 'team', max:clamp(Math.round(+i.max || 0), 1, 100), desc:str(String(i.desc || '').trim(), 500)})).filter(i => i.name);
+    try{ await db.doc('settings/rubric').set({title:str((r.title || '').trim(), 80), items}); rubricDoc = {title:r.title, items}; rubricDraft = null; toast('평가계획서를 저장했어요.'); renderRubric(); }
+    catch(e){ toast('저장하지 못했습니다. 선생님 모드를 다시 켜 보세요.'); }
+  };
+  const undo = el('button', 'btn', '저장 전으로 되돌리기'); undo.onclick = () => { rubricDraft = null; renderRubric(); };
+  bar.append(add, el('span', 'meta', `총 배점 ${total}점 · 팀 공통 ${r.items.filter(i => i.scope !== 'indiv').reduce((t, i) => t + (+i.max || 0), 0)}점 + 개인별 ${r.items.filter(i => i.scope === 'indiv').reduce((t, i) => t + (+i.max || 0), 0)}점`), save, undo);
+  root.append(bar);
+  root.append(el('p', 'meta', '평가계획서는 학생도 볼 수 있어요(전시 화면의 ‘피드백’ 탭에서 점수를 받을 때 항목 이름이 함께 보입니다).'));
+}
+
+/* --- collect all reports --- */
+function renderCollect(){
+  const root = $('tt-collect'); root.replaceChildren();
+  const bar = el('div', 'tbar');
+  const sel = el('select'); sel.setAttribute('aria-label', '반 고르기'); classOptions(sel, true); sel.onchange = () => { tClass = sel.value; renderCollect(); };
+  const img = el('label', 'choice'); const ic = el('input'); ic.type = 'checkbox'; ic.checked = true; ic.id = 'col-img'; img.append(ic, document.createTextNode(' 작품 사진 넣기'));
+  const fbc = el('label', 'choice'); const fc = el('input'); fc.type = 'checkbox'; fc.checked = false; fc.id = 'col-fb'; fbc.append(fc, document.createTextNode(' 선생님 메모·점수 넣기'));
+  bar.append(sel, img, fbc); root.append(bar);
+  const n = exInClass().length;
+  root.append(el('p', 'meta', `${tClass ? classLabel(tClass) : '모든 반'}의 전시 ${n}개를 보고서로 받습니다.`));
+  const b1 = el('button', 'btn primary', '워드(.docx) 파일로 받기 (전시마다 한 파일, zip으로 묶음)'); b1.onclick = () => collectDocx(b1);
+  const b2 = el('button', 'btn', 'PDF로 저장하기 (한 파일 · 인쇄 창에서 ‘PDF로 저장’)'); b2.onclick = () => collectPdf(b2);
+  const b3 = el('button', 'btn', '한 파일 워드(.docx)로 받기'); b3.onclick = () => collectDocx(b3, true);
+  const col = el('div', 'col-btns'); col.append(b1, b3, b2); root.append(col);
+  root.append(el('p', 'meta', '한글(HWP)에서는 워드(.docx) 파일을 그대로 열 수 있어요(한글 2014 이상). 사진이 많으면 받는 데 시간이 조금 걸립니다.'));
+  const prog = el('p', 'meta'); prog.id = 'colProg'; root.append(prog);
+}
+async function gatherReports(withImg, withFb){
+  const list = exInClass(); const prog = $('colProg');
+  const all = await sbGet('collection=like.' + encodeURIComponent('exhibitions/*/works') + '&select=collection,data');
+  const byEx = {};
+  (all || []).forEach(r => { const id = r.collection.split('/')[1]; (byEx[id] = byEx[id] || []).push(r.data || {}); });
+  if(prog) prog.textContent = `작품 ${all.length}점을 불러왔어요. 파일을 만드는 중…`;
+  return list.map(ex => ({ex, works:(byEx[ex.id] || []).slice().sort(byOrder).map(w => withImg ? w : {...w, image:null}),
+    fb: withFb ? privOf(ex.id, 'fb').map(p => p.data).filter(d => d.type === 'memo') : [], score: withFb ? (privOf(ex.id, 'score')[0] || {}).data : null}));
+}
+const dataUrlBytes = u => { const b = atob(u.split(',')[1]); const a = new Uint8Array(b.length); for(let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
+function reportDocxChildren(r){
+  const D = window.docx, ex = r.ex, P = (text, opt = {}) => new D.Paragraph({children:[new D.TextRun({text:String(text || ''), ...opt})], spacing:{after:120}});
+  const H = (text, lvl) => new D.Paragraph({text:String(text || ''), heading:lvl, spacing:{before:240, after:120}});
+  const kids = [
+    P(`${ex.group || ''} 기획전`, {color:'8A6A2A'}),
+    H(ex.title || '제목 없는 전시', D.HeadingLevel.TITLE),
+    P(ex.theme || '', {bold:true, size:26}),
+    P('참여 학생: ' + (membersList(ex).map(m => `${m.no}번 ${m.name}`).join(', ') || '—')),
+    H('주제 의도', D.HeadingLevel.HEADING_1),
+    ...String(ex.intent || '(아직 쓰지 않음)').split(/\n+/).map(t => P(t)),
+    H(`출품 작품 (${r.works.length}점)`, D.HeadingLevel.HEADING_1),
+  ];
+  r.works.forEach((w, i) => {
+    kids.push(H(`${i + 1}. ${w.title || '제목 없음'}`, D.HeadingLevel.HEADING_2));
+    const src = safeImg(w.image);
+    if(src && /^data:image\/(jpeg|png)/.test(src)){
+      const a = +w.aspect || .8, wd = a >= 1 ? 420 : Math.round(420*a), ht = a >= 1 ? Math.round(420/a) : 420;
+      try{ kids.push(new D.Paragraph({children:[new D.ImageRun({data:dataUrlBytes(src), transformation:{width:wd, height:ht}})]})); }catch(_){}
+    }
+    const meta = [w.artist, w.year, w.period, w.medium, sizeText(w)].filter(Boolean).join(' · ');
+    if(meta) kids.push(P(meta, {color:'5D6763'}));
+    String(w.note || '').split(/\n+/).filter(Boolean).forEach(t => kids.push(P(t)));
+    if(w.curator) kids.push(P('큐레이터: ' + w.curator, {italics:true, color:'5D6763'}));
+  });
+  if(r.fb.length){ kids.push(H('선생님 메모', D.HeadingLevel.HEADING_1)); r.fb.forEach(m => kids.push(P(`[${(m.target && m.target.label) || '메모'}] ${m.quote ? '“' + m.quote + '” → ' : ''}${m.text || ''}`))); }
+  if(r.score){
+    const items = (rubricDoc && rubricDoc.items) || [];
+    kids.push(H('점수', D.HeadingLevel.HEADING_1));
+    scoreTotals(ex, r.score, items).forEach(t => kids.push(P(`${t.label}: ${t.total}점`)));
+  }
+  return kids;
+}
+async function collectDocx(btn, single){
+  btn.disabled = true; const prog = $('colProg');
+  try{
+    await Promise.all([loadScript(LIB.docx), loadScript(LIB.jszip)]);
+    const reports = await gatherReports($('col-img').checked, $('col-fb').checked);
+    if(!reports.length){ toast('받을 전시가 없습니다.'); return; }
+    const D = window.docx, stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    const label = tClass ? classLabel(tClass).replace(/ /g, '') : '전체';
+    if(single){
+      const doc = new D.Document({sections:reports.map(r => ({properties:{}, children:reportDocxChildren(r)}))});
+      downloadBlob(await D.Packer.toBlob(doc), `가상전시_보고서_${label}_${stamp}.docx`);
+    } else {
+      const zip = new JSZip(); const used = {};
+      for(const [i, r] of reports.entries()){
+        if(prog) prog.textContent = `파일 만드는 중… ${i + 1} / ${reports.length}`;
+        const doc = new D.Document({sections:[{properties:{}, children:reportDocxChildren(r)}]});
+        let nm = safeName(`${r.ex.group || ''}_${r.ex.title || ''}`); if(used[nm]) nm += '_' + (++used[nm]); else used[nm] = 1;
+        zip.file(nm + '.docx', await D.Packer.toBlob(doc));
+      }
+      downloadBlob(await zip.generateAsync({type:'blob'}), `가상전시_보고서_${label}_${stamp}.zip`);
+    }
+    if(prog) prog.textContent = `보고서 ${reports.length}개를 받았어요.`;
+  }catch(e){ console.error(e); toast('파일을 만들지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'); if(prog) prog.textContent = ''; }
+  finally{ btn.disabled = false; }
+}
+async function collectPdf(btn){
+  btn.disabled = true; const prog = $('colProg');
+  const w = window.open('', '_blank');
+  if(!w){ toast('새 창이 막혔어요. 브라우저에서 팝업을 허용한 뒤 다시 눌러 주세요.'); btn.disabled = false; return; }
+  w.document.write('<!doctype html><meta charset="utf-8"><title>보고서 준비 중</title><p style="font-family:sans-serif">보고서를 만드는 중이에요…</p>');
+  try{
+    const reports = await gatherReports($('col-img').checked, $('col-fb').checked);
+    const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
+    const paras = t => String(t || '').split(/\n+/).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join('');
+    const items = (rubricDoc && rubricDoc.items) || [];
+    const body = reports.map(r => `<section class="rep"><div class="g">${esc(r.ex.group || '')} 기획전</div><h1>${esc(r.ex.title || '제목 없는 전시')}</h1>
+      <div class="th">${esc(r.ex.theme || '')}</div><div class="m">참여 학생: ${esc(membersList(r.ex).map(m => `${m.no}번 ${m.name}`).join(', ') || '—')}</div>
+      <h2>주제 의도</h2>${paras(r.ex.intent) || '<p class="m">(아직 쓰지 않음)</p>'}<h2>출품 작품 (${r.works.length}점)</h2>
+      ${r.works.map((x, i) => `<div class="w"><h3>${i + 1}. ${esc(x.title || '제목 없음')}</h3>${safeImg(x.image) ? `<img src="${safeImg(x.image)}">` : ''}
+        <div class="m">${esc([x.artist, x.year, x.period, x.medium, sizeText(x)].filter(Boolean).join(' · '))}</div>${paras(x.note)}${x.curator ? `<div class="m">큐레이터: ${esc(x.curator)}</div>` : ''}</div>`).join('')}
+      ${r.fb.length ? `<h2>선생님 메모</h2>${r.fb.map(m => `<p>[${esc((m.target && m.target.label) || '메모')}] ${m.quote ? '“' + esc(m.quote) + '” → ' : ''}${esc(m.text)}</p>`).join('')}` : ''}
+      ${r.score ? `<h2>점수</h2>${scoreTotals(r.ex, r.score, items).map(t => `<p>${esc(t.label)}: ${t.total}점</p>`).join('')}` : ''}</section>`).join('');
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="ko"><meta charset="utf-8"><title>가상전시 보고서</title><style>
+      body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#1c2220;margin:24px;line-height:1.7}
+      .rep{page-break-after:always;max-width:720px;margin:0 auto 40px}.rep:last-child{page-break-after:auto}
+      h1{font-size:28px;margin:4px 0}h2{font-size:18px;border-bottom:1px solid #ccc;padding-bottom:4px;margin-top:24px}h3{font-size:15px;margin:16px 0 6px}
+      .g{color:#8a6a2a;font-size:13px}.th{font-weight:700;font-size:16px}.m{color:#5d6763;font-size:13px}.w{page-break-inside:avoid}
+      img{max-width:100%;max-height:320px;display:block;margin:6px 0}@media print{body{margin:0}}</style>
+      <body>${body}<script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script></body></html>`);
+    w.document.close();
+    if(prog) prog.textContent = `보고서 ${reports.length}개를 새 창에 열었어요. 인쇄 창에서 ‘대상’을 ‘PDF로 저장’으로 고르세요.`;
+  }catch(e){ w.close(); toast('보고서를 만들지 못했습니다. 다시 눌러 주세요.'); }
+  finally{ btn.disabled = false; }
+}
+document.querySelectorAll('#teacherView .tabs [data-ttab]').forEach(b => b.onclick = () => setTTab(b.dataset.ttab));
+$('teacherBtn').onclick = () => { location.hash = 'teacher'; };
+$('teacherBack').onclick = e => { e.preventDefault(); location.hash = ''; };
+
 boot();
 })();
 </script>
