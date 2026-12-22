@@ -335,6 +335,39 @@ mark.fb-mark.done{background:#d7ecd9}
 .p2-stack{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--line)}
 .p2-stack i{display:block;height:100%}
 .p2-mtext{font-size:12px;color:var(--muted);margin-top:3px;white-space:nowrap}
+
+/* 보고서 */
+.rp-head{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:flex-end;margin:4px 0 14px}
+.rp-kicker{font-size:13px;color:var(--accent, #8a6d1f);font-weight:600}
+.rp-title{font-size:28px;margin:2px 0 4px}
+.rp-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rp-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media (max-width:900px){.rp-grid{grid-template-columns:minmax(0,1fr)}}
+.rp-paper{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.rp-h{font-size:19px;margin:8px 0 0;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.rp-hint{margin:0}
+.rp-field{border:1px dashed var(--line);border-radius:6px;padding:8px 12px}
+.rp-label{font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:2px}
+.rp-text{margin:0;line-height:1.9;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.rp-text.empty,.rp-wmeta .empty{color:var(--muted)}
+.rp-work{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:12px}
+.rp-thumb{width:120px;max-height:160px;object-fit:contain;border-radius:4px;background:#f3f2ee;flex:none}
+@media (max-width:560px){.rp-work{flex-direction:column}.rp-thumb{width:100%;max-height:220px}}
+.rp-wbody{display:flex;flex-direction:column;gap:8px;min-width:0;flex:1}
+.rp-wtitle{font-size:17px;margin:0;line-height:1.7}
+.rp-wmeta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;line-height:1.8}
+.rp-wmeta b{font-weight:600;color:var(--muted)}
+.rp-contrib{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.rp-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.rp-card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.rp-card h3{font-size:16px;margin:0}
+.rp-card .p2-drow{max-width:none;grid-template-columns:12px max-content 1fr}
+.rp-card .p2-drow .p2-name{white-space:nowrap}
+.rp-card .p2-drow .p2-num{text-align:right;font-size:12.5px}
+.rp-per{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:8px}
+.rp-perrow{display:grid;grid-template-columns:12px auto;gap:0 8px;align-items:center;font-size:13.5px}
+.rp-perrow .meta{grid-column:2;font-size:12.5px}
+.rp-paste{margin:0;font-size:13px;color:var(--muted)}
 </style>
 
 
@@ -412,6 +445,7 @@ mark.fb-mark.done{background:#d7ecd9}
       <button role="tab" data-tab="hall" aria-selected="false" id="tabbtn-hall" aria-controls="tab-hall">전시장</button>
       <button role="tab" data-tab="catalog" aria-selected="false" id="tabbtn-catalog" aria-controls="tab-catalog">도록</button>
       <button role="tab" data-tab="fb" aria-selected="false" id="tabbtn-fb" aria-controls="tab-fb" hidden>피드백</button>
+      <button role="tab" data-tab="report" aria-selected="false" id="tabbtn-report" aria-controls="tab-report" hidden>보고서</button>
     </div>
 
     <section id="tab-intro" role="tabpanel" aria-labelledby="tabbtn-intro">
@@ -514,6 +548,9 @@ mark.fb-mark.done{background:#d7ecd9}
 
     <section id="tab-fb" role="tabpanel" aria-labelledby="tabbtn-fb" hidden>
       <div class="tt" id="fbRoot"></div>
+    </section>
+    <section id="tab-report" role="tabpanel" aria-labelledby="tabbtn-report" hidden>
+      <div id="reportRoot"></div>
     </section>
   </main>
 
@@ -2311,9 +2348,10 @@ function renderExHead(){
   $('exTitle').textContent = ex ? (ex.title || '제목 없는 전시') : (exReady ? '이 전시를 찾을 수 없습니다' : '불러오는 중…');
   $('exTheme').textContent = ex ? (ex.theme || '') : (exReady ? '삭제되었거나 주소가 바뀌었습니다. 전시 목록으로 돌아가 주세요.' : '');
   document.querySelector('.tabs').hidden = !ex;
-  ['intro', 'hall', 'catalog', 'fb'].forEach(t => { if(!ex) $('tab-' + t).hidden = true; });
+  ['intro', 'hall', 'catalog', 'fb', 'report'].forEach(t => { if(!ex) $('tab-' + t).hidden = true; });
   $('tabbtn-fb').hidden = !(sbMode && ex && (isAdmin || creds.pins[curId]));
-  if(tab === 'fb' && $('tabbtn-fb').hidden) tab = 'intro';
+  $('tabbtn-report').hidden = $('tabbtn-fb').hidden;
+  if((tab === 'fb' || tab === 'report') && $('tabbtn-fb').hidden) tab = 'intro';
   if(ex) setTab(tab, true);
   $('hudTitle').textContent = ex ? ex.title : '';
 }
@@ -2353,8 +2391,9 @@ function renderIntro(){
 function setTab(t, quiet){
   tab = t;
   document.querySelectorAll('.tabs [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
-  ['intro', 'hall', 'catalog', 'fb'].forEach(k => $('tab-' + k).hidden = k !== t);
+  ['intro', 'hall', 'catalog', 'fb', 'report'].forEach(k => $('tab-' + k).hidden = k !== t);
   if(t === 'fb'){ renderFb(); loadPriv(true); privTick(); }
+  if(t === 'report'){ renderReport(); loadPriv(); }
   if(t === 'hall'){ resize(); loop.last = performance.now(); }
   else if(!quiet){ if(planEdit) setPlanEdit(false); if(moveMode) setMoveMode(false); }
 }
@@ -2404,7 +2443,7 @@ function openEx(id){
   $('lobby').hidden = true; $('exView').hidden = false;
   if(curId !== id){
     unsubs.forEach(u => u()); unsubs = [];
-    const keepTab = tab === 'fb'; curId = id; curSig = ''; selectedId = null; selWallId = null; tab = keepTab ? 'fb' : 'intro'; privCache = [];
+    const keepTab = (tab === 'fb' || tab === 'report') ? tab : null; curId = id; curSig = ''; selectedId = null; selWallId = null; tab = keepTab || 'intro'; privCache = [];
     if(planEdit) setPlanEdit(false);
     if(moveMode) setMoveMode(false);
     if(localMode){
@@ -2979,7 +3018,7 @@ async function loadPriv(force){
   try{ privCache = await sbRpc('list_private', {p_ex:curId, p_pin:myCred()}) || []; }
   catch(e){ if(force) showStatus('피드백을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.'); }
   finally{ privLoading = false; }
-  renderFbBadge(); if(tab === 'fb') renderFb();
+  renderFbBadge(); if(tab === 'fb') renderFb(); if(tab === 'report') renderReport();
 }
 function privTick(){ clearInterval(privTimer); privTimer = setInterval(() => { if(!document.hidden && curId && tab === 'fb') loadPriv(); }, 20000); }
 async function putPriv(kind, id, data){ await sbRpc('put_private', {p_kind:kind, p_ex:curId, p_id:id, p_data:data, p_pin:myCred()}); await loadPriv(); }
@@ -4047,6 +4086,194 @@ tData.workAuth = {};
         td.append(el('div', 'p2-mtext', mem.map(m => `${m.name} ${Math.round((chars[String(+m.no)] || 0) / total * 100)}`).join(' · ')));
       }
       tr.insertBefore(td, tr.lastElementChild);
+    });
+  };
+}
+
+/* =====================================================================
+   보고서 보기: 전시 하나를 한 편의 보고서처럼 (글쓴이 색 · 학생별 기여 · 시간 기록)
+   ===================================================================== */
+const sortedMembers = ex => membersOf(ex).filter(m => /^\d+$/.test(String(m.no)) && m.name).sort((a, b) => a.no - b.no).map(m => ({no:String(+m.no), name:m.name}));
+// characters per author for the chosen fields; pick(kind, field) decides which fields count
+function countBy(ex, pick){
+  const out = {total:0, by:{}, works:{}};
+  const add = (kind, d, f, wid) => {
+    if(!pick(kind, f)) return;
+    const t = String(d[f] || ''); let p = 0;
+    runsFor(t, d._auth && d._auth[f]).forEach(([n, w]) => {
+      const c = textCount(t.slice(p, p + n)); p += n; if(!c) return;
+      out.by[w] = (out.by[w] || 0) + c; out.total += c;
+      if(wid){ const o = out.works[w] || (out.works[w] = {}); o[wid] = (o[wid] || 0) + c; }
+    });
+  };
+  Object.keys(EX_TRACK).forEach(f => add('ex', ex, f));
+  works.forEach(w => Object.keys(WORK_TRACK).forEach(f => add('work', w, f, w.id)));
+  return out;
+}
+function reportFill(ex){
+  let done = 0, all = 0;
+  const chk = v => { all++; if(String(v ?? '').trim()) done++; };
+  ['title', 'theme', 'intent'].forEach(f => chk(ex[f])); chk(membersOf(ex).length ? 'x' : '');
+  works.forEach(w => { ['title', 'artist', 'year', 'period', 'medium', 'note'].forEach(f => chk(w[f])); chk(Number.isFinite(w.hcm) ? 'x' : ''); });
+  return {done, all};
+}
+function lastWrite(ex){
+  let t = 0;
+  [ex, ...works].forEach(d => {
+    (Array.isArray(d._log) ? d._log : []).forEach(e => { if(Array.isArray(e) && +e[1] > t) t = +e[1]; });
+    if(+d.updatedAt > t) t = +d.updatedAt;
+  });
+  return t;
+}
+const fmtFull = t => { const d = new Date(t); return isNaN(d) || !t ? '—' : d.toLocaleString('ko-KR', {month:'long', day:'numeric', weekday:'short', hour:'2-digit', minute:'2-digit'}); };
+function rText(ex, d, f, color){
+  const t = String((d && d[f]) || '');
+  const p = el('p', 'rp-text');
+  if(!t.trim()){ p.textContent = '아직 쓰지 않았어요.'; p.classList.add('empty'); return p; }
+  if(color) p.append(runsFrag(ex, t, d._auth && d._auth[f])); else p.textContent = t;
+  return p;
+}
+function rField(label, node){ const b = el('div', 'rp-field'); b.append(el('div', 'rp-label', label), node); return b; }
+function shareRows(ex, cnt, whos){
+  const box = el('div', 'p2-share');
+  whos.forEach(w => {
+    const n = cnt.by[w] || 0, pct = cnt.total ? Math.round(n / cnt.total * 100) : 0;
+    const row = el('div', 'p2-srow'); row.style.setProperty('--c', authColor(ex, w));
+    const bar = el('div', 'p2-bar'); const fill = el('i'); fill.style.width = pct + '%'; bar.append(fill);
+    row.append(el('span', 'p2-dot'), el('span', 'p2-name', whoLabel(ex, w)), el('span', 'p2-num', `${n}자 · ${pct}%`), bar);
+    box.append(row);
+  });
+  return box;
+}
+function renderReport(){
+  const root = $('reportRoot'); if(!root) return;
+  root.replaceChildren();
+  const ex = curEx(); if(!ex) return;
+  if(!myCred()){ root.append(el('p', 'meta', '보고서는 이 전시의 모둠원과 선생님만 볼 수 있어요. 위의 ‘이 전시 편집하기’에서 내 이름으로 들어와 주세요.')); return; }
+  const color = p2Color;
+  const mem = sortedMembers(ex);
+  const all = countBy(ex, () => true);
+  const notes = countBy(ex, (k, f) => k === 'work' && f === 'note');
+  const whos = [...mem.map(m => m.no), ...Object.keys(all.by).filter(w => !mem.some(m => m.no === w))];
+  const fill = reportFill(ex), list = works.slice().sort(byOrder);
+
+  // head
+  const head = el('div', 'rp-head');
+  const ht = el('div');
+  ht.append(el('div', 'rp-kicker', `${ex.group || ''} 보고서`), el('h2', 'rp-title', ex.title || '제목 없는 전시'));
+  ht.append(el('p', 'meta', `채운 칸 ${fill.done}/${fill.all} · ${all.total}자 · 작품 ${list.length}점 · 마지막 작성 ${fmtFull(lastWrite(ex))}`));
+  const tools = el('div', 'rp-tools');
+  const lab = el('label', 'p2-toggle'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = color;
+  cb.onchange = () => { p2Color = cb.checked; renderReport(); };
+  lab.append(cb, document.createTextNode('글쓴이 색 보기'));
+  const pr = el('button', 'btn', '인쇄 · PDF로 저장'); pr.type = 'button'; pr.onclick = printReport;
+  tools.append(lab, pr);
+  head.append(ht, tools);
+  root.append(head);
+
+  const grid = el('div', 'rp-grid');
+  // main paper
+  const paper = el('article', 'rp-paper');
+  if(color) paper.append(el('p', 'meta rp-hint', '글자 밑줄 색이 쓴 학생이에요. 글자에 마우스를 올리면 이름이 보여요.'));
+  paper.append(el('h3', 'rp-h', '1. 전시 소개'));
+  paper.append(rField('전시명', rText(ex, ex, 'title', color)));
+  paper.append(rField('주제', rText(ex, ex, 'theme', color)));
+  const ml = el('p', 'rp-text'); ml.textContent = mem.length ? mem.map(m => `${m.no}번 ${m.name}`).join(', ') : (ex.members || '—');
+  paper.append(rField('참여 학생', ml));
+  paper.append(rField('주제 의도', rText(ex, ex, 'intent', color)));
+  paper.append(el('h3', 'rp-h', `2. 출품 작품 (${list.length}점)`));
+  if(!list.length) paper.append(el('p', 'meta', '아직 올린 작품이 없어요.'));
+  list.forEach((w, i) => {
+    const card = el('section', 'rp-work');
+    const img = safeImg(w.image);
+    if(img){ const im = el('img', 'rp-thumb'); im.src = img; im.alt = w.title || '작품 이미지'; card.append(im); }
+    const body = el('div', 'rp-wbody');
+    const t = el('h4', 'rp-wtitle'); t.append(document.createTextNode(`${i + 1}. `));
+    if(color && w.title) t.append(runsFrag(ex, String(w.title), w._auth && w._auth.title)); else t.append(document.createTextNode(w.title || '제목 없음'));
+    body.append(t);
+    const meta = el('div', 'rp-wmeta');
+    [['작가', 'artist'], ['제작 연도', 'year'], ['시대·사조', 'period'], ['재료·기법', 'medium']].forEach(([lb, f]) => {
+      const v = String(w[f] || ''); const s = el('span'); s.append(el('b', null, lb + ' '));
+      if(!v) s.append(el('span', 'empty', '—')); else if(color) s.append(runsFrag(ex, v, w._auth && w._auth[f])); else s.append(document.createTextNode(v));
+      meta.append(s);
+    });
+    const sz = el('span'); sz.append(el('b', null, '크기 '), document.createTextNode(Number.isFinite(w.hcm) && Number.isFinite(w.wcm) ? `${w.hcm} × ${w.wcm} cm` : '—')); meta.append(sz);
+    body.append(meta);
+    body.append(rField('작품 해설', rText(ex, w, 'note', color)));
+    const byNote = Object.entries(notes.works).map(([who, o]) => [who, o[w.id] || 0]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+    if(byNote.length){
+      const c = el('div', 'rp-contrib');
+      c.append(el('span', 'meta', '해설 쓴 학생 · '));
+      byNote.forEach(([who, n]) => { const s = el('span', 'p2-chip', `${whoLabel(ex, who)} ${n}자`); s.style.setProperty('--c', authColor(ex, who)); c.append(s); });
+      body.append(c);
+    }
+    card.append(body); paper.append(card);
+  });
+  grid.append(paper);
+
+  // side
+  const side = el('aside', 'rp-side');
+  const c1 = el('section', 'rp-card'); c1.append(el('h3', null, '글쓴이 (전체)'), shareRows(ex, all, whos));
+  c1.append(el('p', 'meta', '공백을 뺀 글자 수 · 전시 소개와 모든 작품 정보를 합친 값'));
+  side.append(c1);
+  const c2 = el('section', 'rp-card'); c2.append(el('h3', null, '작품 해설만'), shareRows(ex, notes, whos));
+  const per = el('div', 'rp-per');
+  whos.forEach(w => {
+    const o = notes.works[w] || {}; const ids = Object.keys(o);
+    const row = el('div', 'rp-perrow'); row.style.setProperty('--c', authColor(ex, w));
+    row.append(el('span', 'p2-dot'), el('b', null, whoLabel(ex, w)));
+    row.append(el('span', 'meta', ids.length ? list.filter(x => o[x.id]).map(x => `${x.title || '작품'} ${o[x.id]}자`).join(' · ') : '쓴 해설 없음'));
+    per.append(row);
+  });
+  c2.append(per); side.append(c2);
+  const st = authStats(ex);
+  const dayKeys = Object.keys(st.days).sort((a, b) => st.days[a].t - st.days[b].t);
+  const c3 = el('section', 'rp-card'); c3.append(el('h3', null, '시간대별 기록'));
+  if(!dayKeys.length) c3.append(el('p', 'meta', '아직 기록이 없어요.'));
+  dayKeys.slice(-10).forEach(dk => {
+    c3.append(el('div', 'p2-day', dk));
+    Object.entries(st.days[dk].who).sort((a, b) => a[1].a - b[1].a).forEach(([w, s]) => {
+      const r = el('div', 'p2-drow'); r.style.setProperty('--c', authColor(ex, w));
+      r.append(el('span', 'p2-dot'), el('span', 'p2-name', whoLabel(ex, w)), el('span', 'p2-num', `${hhmm(s.a)}~${hhmm(s.b)} · 저장 ${s.saves.size}번`));
+      c3.append(r);
+    });
+  });
+  side.append(c3);
+  if(isAdmin){
+    const ps = privCache.filter(x => x.kind === 'paste').map(x => x.data).sort((a, b) => (b.at || 0) - (a.at || 0));
+    const c4 = el('section', 'rp-card'); c4.append(el('h3', null, `붙여넣기 시도 ${ps.length}번`));
+    if(!ps.length) c4.append(el('p', 'meta', '없어요.'));
+    ps.slice(0, 20).forEach(p => c4.append(el('p', 'rp-paste', `${fmtAt(p.at)} · ${whoLabel(ex, String(p.no))} · ${p.len || 0}자${FIELD_LABEL_BY_ID[p.field] ? ' · ' + FIELD_LABEL_BY_ID[p.field] : ''}`)));
+    side.append(c4);
+  }
+  grid.append(side);
+  root.append(grid);
+}
+function printReport(){
+  const ex = curEx(); if(!ex) return;
+  const w = window.open('', '_blank'); if(!w){ toast('팝업이 막혀 있어요. 브라우저에서 팝업을 허용해 주세요.'); return; }
+  const css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+  const clone = $('reportRoot').cloneNode(true);
+  clone.querySelectorAll('.rp-tools, .rp-hint').forEach(n => n.remove());
+  w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${(ex.group || '') + ' ' + (ex.title || '보고서')}</title><style>${css}
+    body{background:#fff;padding:18px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .rp-grid{grid-template-columns:1fr !important}.rp-thumb{max-height:150px}
+    @media print{body{padding:0}.rp-work,.rp-card{break-inside:avoid}}</style></head><body>${clone.innerHTML}
+    <script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script></body></html>`);
+  w.document.close();
+}
+{
+  const oR = refresh;
+  refresh = function(){ oR(); if(tab === 'report') renderReport(); };
+  const oP = renderProgress;
+  renderProgress = function(){
+    oP();
+    const tbl = document.querySelector('#tt-progress .prog-tbl'); if(!tbl) return;
+    const rows = [...tbl.rows];
+    exInClass().forEach((ex, i) => {
+      const tr = rows[i + 1]; const acts = tr && tr.querySelector('td.acts'); if(!acts) return;
+      const b = el('button', 'btn sm', '보고서'); b.onclick = () => { tab = 'report'; location.hash = 'ex-' + ex.id; };
+      acts.prepend(b);
     });
   };
 }
