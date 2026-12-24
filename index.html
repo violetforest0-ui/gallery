@@ -6,15 +6,16 @@
 <title>서양미술사 가상전시</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.css">
 <style>
 /* Layout: museum guidebook — lobby of group exhibitions; each exhibition has wall text, a walk-through hall with its floor plan, and a catalogue */
 :root{
   --bg:#f1f2f0; --surface:#ffffff; --ink:#1c2220; --muted:#5d6763; --line:#d3d8d5;
   --accent:#1f4d3f; --on-accent:#ffffff; --gilt:#94702a; --danger:#a3342b;
   --stage:#0f1111; --stage-ink:#eef0ee; --scrim:rgba(14,17,16,.62); --grid:rgba(28,34,32,.07);
-  --display:"Nanum Myeongjo","Batang",serif;
-  --body:"IBM Plex Sans KR","Malgun Gothic",system-ui,sans-serif;
+  --display:"Pretendard Variable","Pretendard","Malgun Gothic",system-ui,sans-serif;
+  --body:"Pretendard Variable","Pretendard","Malgun Gothic",system-ui,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
@@ -1308,20 +1309,20 @@ function kioskTex(ex){
     let y = 76;
     g.fillStyle = '#8a6a2a'; g.font = '500 30px "IBM Plex Mono", monospace';
     g.fillText(`${ex.group || ''} 기획전`, pad, y); y += 56;
-    g.fillStyle = '#1c2220'; g.font = '800 88px "Nanum Myeongjo", serif';
+    g.fillStyle = '#1c2220'; g.font = '800 88px "Pretendard Variable","Pretendard", sans-serif';
     const tl = wrapText(g, ex.title || '', mw, 2); tl.forEach((l, i) => g.fillText(l, pad, y + i*104)); y += tl.length*104 + 14;
     if(ex.theme){
-      g.fillStyle = '#3a423f'; g.font = '700 40px "Nanum Myeongjo", serif';
+      g.fillStyle = '#3a423f'; g.font = '700 40px "Pretendard Variable","Pretendard", sans-serif';
       const th = wrapText(g, ex.theme, mw, 2); th.forEach((l, i) => g.fillText(l, pad, y + i*54)); y += th.length*54 + 14;
     }
     g.fillStyle = '#c9c3b4'; g.fillRect(pad, y + 8, mw, 2); y += 36;
-    g.fillStyle = '#8a6a2a'; g.font = '600 26px "IBM Plex Sans KR", sans-serif';
+    g.fillStyle = '#8a6a2a'; g.font = '600 26px "Pretendard Variable","Pretendard", sans-serif';
     g.fillText('주제 의도', pad, y); y += 46;
     const bottom = h - (ex.members ? 120 : 70);
     const text = ex.intent || '아직 주제 의도를 적지 않았습니다.';
     let size = 34, lines, lh;
     for(; size >= 18; size -= 2){
-      g.font = `400 ${size}px "IBM Plex Sans KR", sans-serif`; lh = Math.round(size*1.5);
+      g.font = `400 ${size}px "Pretendard Variable","Pretendard", sans-serif`; lh = Math.round(size*1.5);
       const cap = Math.max(1, Math.floor((bottom - y)/lh));
       const all = wrapParas(g, text, mw, 999);
       if(all.length <= cap || size === 18){ lines = all.length <= cap ? all : wrapParas(g, text, mw, cap); break; }
@@ -1330,10 +1331,10 @@ function kioskTex(ex){
     g.fillStyle = ex.intent ? '#2c3431' : '#8a8f8c';
     lines.forEach((l, i) => g.fillText(l, pad, y + i*lh));
     if(ex.members){
-      g.fillStyle = '#5d6763'; g.font = '400 26px "IBM Plex Sans KR", sans-serif';
+      g.fillStyle = '#5d6763'; g.font = '400 26px "Pretendard Variable","Pretendard", sans-serif';
       g.fillText(wrapText(g, '참여 · ' + ex.members, mw, 1)[0] || '', pad, h - 96);
     }
-    if(cut){ g.fillStyle = '#8a6a2a'; g.font = '500 22px "IBM Plex Sans KR", sans-serif'; g.fillText('전체 글은 ‘전시 소개’에서 볼 수 있어요', pad, h - 52); }
+    if(cut){ g.fillStyle = '#8a6a2a'; g.font = '500 22px "Pretendard Variable","Pretendard", sans-serif'; g.fillText('전체 글은 ‘전시 소개’에서 볼 수 있어요', pad, h - 52); }
   });
 }
 function labelTex(slot){
@@ -1342,12 +1343,12 @@ function labelTex(slot){
     g.fillStyle = '#f6f4ee'; g.fillRect(0, 0, W, Hh);
     g.fillStyle = '#8a6a2a'; g.font = '500 22px "IBM Plex Mono", monospace'; g.textBaseline = 'top';
     g.fillText('CAT. ' + String(slot.no).padStart(2, '0'), 24, 20);
-    g.fillStyle = '#1c2220'; g.font = '700 34px "Nanum Myeongjo", serif';
+    g.fillStyle = '#1c2220'; g.font = '700 34px "Pretendard Variable","Pretendard", sans-serif';
     const tl = wrapText(g, w.title || '', W-48, 2); tl.forEach((l, i) => g.fillText(l, 24, 56 + i*42));
     let y = 56 + tl.length*42 + 8;
-    g.font = '500 24px "IBM Plex Sans KR", sans-serif'; g.fillStyle = '#3a423f';
+    g.font = '500 24px "Pretendard Variable","Pretendard", sans-serif'; g.fillStyle = '#3a423f';
     g.fillText(wrapText(g, w.artist || '', W-48, 1)[0] || '', 24, y); y += 34;
-    g.font = '400 21px "IBM Plex Sans KR", sans-serif'; g.fillStyle = '#5d6763';
+    g.font = '400 21px "Pretendard Variable","Pretendard", sans-serif'; g.fillStyle = '#5d6763';
     g.fillText(wrapText(g, [w.year, w.period].filter(Boolean).join(' · '), W-48, 1)[0] || '', 24, y);
     if(sizeText(w)){ y += 30; g.fillText(sizeText(w), 24, y); }
   });
@@ -1358,8 +1359,8 @@ function emptyTex(light){
     g.fillStyle = `rgba(${c},.06)`; g.fillRect(0, 0, w, h);
     g.strokeStyle = `rgba(${c},.5)`; g.setLineDash([14, 10]); g.lineWidth = 4; g.strokeRect(10, 10, w-20, h-20);
     g.fillStyle = `rgba(${c},.75)`; g.textAlign = 'center';
-    g.font = '800 120px "Nanum Myeongjo", serif'; g.fillText('+', w/2, h/2-10);
-    g.font = '500 30px "IBM Plex Sans KR", sans-serif'; g.fillText('빈 자리', w/2, h/2+60); g.fillText('작품을 올려 주세요', w/2, h/2+100);
+    g.font = '800 120px "Pretendard Variable","Pretendard", sans-serif'; g.fillText('+', w/2, h/2-10);
+    g.font = '500 30px "Pretendard Variable","Pretendard", sans-serif'; g.fillText('빈 자리', w/2, h/2+60); g.fillText('작품을 올려 주세요', w/2, h/2+100);
   });
 }
 function loadWorkTexture(w){
@@ -1443,7 +1444,7 @@ function buildGallery(){
     const sign = plane(1.2, .36, track(new THREE.MeshBasicMaterial({toneMapped:false, map:track(makeCanvasTex(480, 144, (c, w, h) => {
       c.fillStyle = out ? '#1f7a4d' : '#1c2220'; c.fillRect(0, 0, w, h);
       c.fillStyle = '#ffffff'; c.textBaseline = 'middle'; c.textAlign = 'center';
-      c.font = '700 60px "IBM Plex Sans KR", sans-serif'; c.fillText(out ? '출구' : '입구', w/2 - 70, h/2 + 2);
+      c.font = '700 60px "Pretendard Variable","Pretendard", sans-serif'; c.fillText(out ? '출구' : '입구', w/2 - 70, h/2 + 2);
       c.font = '500 30px "IBM Plex Mono", monospace'; c.fillText(out ? 'EXIT' : 'ENTRANCE', w/2 + 110, h/2 + 4);
     }))})));
     sign.position.set(0, DOOR.h + .42, .03); dg.add(sign);
