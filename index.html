@@ -226,7 +226,9 @@ textarea{min-height:110px;resize:vertical}
 .mem-list{display:flex;flex-direction:column;gap:6px}
 .mem-row{display:flex;align-items:center;gap:6px}
 .mem-row .mem-no{width:72px;flex:none}
-.mem-row .mem-name{flex:1 1 auto;min-width:0}
+.mem-row .mem-name{flex:1 1 90px;min-width:0}
+.mem-row .mem-role{flex:2 1 160px;min-width:0}
+.mem-row{flex-wrap:wrap}
 .mem-row span{font-size:14px;flex:none}
 .mem-row .btn{flex:none;white-space:nowrap}
 .gate textarea{flex:1 1 100%;min-height:72px}
@@ -647,7 +649,8 @@ mark.fb-mark.done{background:#d7ecd9}
         </div>
         <small>예: 1학년 2반 3모둠 → ‘1학년2반3모둠 기획전’으로 표시됩니다.</small>
       </fieldset>
-      <fieldset class="field span2"><legend>참여 학생 (번호 · 이름)</legend>
+      <fieldset class="field span2"><legend>참여 학생 (번호 · 이름 · 역할)</legend>
+        <datalist id="roleOpts"><option value="조장 및 보고서 작성"></option><option value="작품 조사"></option><option value="자료 검토"></option><option value="작품 해설 작성"></option><option value="큐레이터 (작품 선정·전시 순서)"></option><option value="전시장 디자인 (벽·배치·조명)"></option><option value="발표"></option><option value="기록 및 시간 관리"></option><option value="이미지 자료 정리"></option></datalist>
         <div id="x-memberRows" class="mem-list"></div>
         <div><button type="button" class="btn sm" id="x-memberAdd">+ 학생 추가</button></div>
       </fieldset>
@@ -2620,24 +2623,25 @@ const BAD_MSG = '바르지 않은 말(욕설·비속어)이 들어 있어 저장
 
 /* participating students: one row per student, number + name */
 const MAX_MEMBERS = 12;
-function memberRow(no, name){
+function memberRow(no, name, role){
   const r = el('div', 'mem-row');
   const n = el('input'); n.type = 'number'; n.min = 1; n.max = 99; n.className = 'numin mem-no'; n.placeholder = '번호'; n.value = no ?? ''; n.setAttribute('aria-label', '번호');
   const t = el('input'); t.className = 'mem-name'; t.maxLength = 20; t.placeholder = '이름'; t.value = name ?? ''; t.setAttribute('aria-label', '이름');
+  const ro = el('input'); ro.className = 'mem-role'; ro.maxLength = 30; ro.placeholder = '역할 (눌러서 고르거나 직접 쓰기)'; ro.value = role ?? ''; ro.setAttribute('list', 'roleOpts'); ro.setAttribute('aria-label', '역할');
   const x = el('button', 'btn sm', '삭제'); x.type = 'button';
   x.onclick = () => { r.remove(); if(!$('x-memberRows').children.length) $('x-memberRows').append(memberRow()); syncMemberAdd(); queueDraft('ex'); };
-  r.append(n, el('span', null, '번'), t, x); return r;
+  r.append(n, el('span', null, '번'), t, ro, x); return r;
 }
 function syncMemberAdd(){ $('x-memberAdd').hidden = $('x-memberRows').children.length >= MAX_MEMBERS; }
 function setMembers(list){
   const c = $('x-memberRows'); c.replaceChildren();
-  (list && list.length ? list : [{}]).slice(0, MAX_MEMBERS).forEach(m => c.append(memberRow(m.no, m.name)));
+  (list && list.length ? list : [{}]).slice(0, MAX_MEMBERS).forEach(m => c.append(memberRow(m.no, m.name, m.role)));
   syncMemberAdd();
 }
-const readMembers = () => [...document.querySelectorAll('#x-memberRows .mem-row')].map(r => ({no:r.querySelector('.mem-no').value.trim(), name:r.querySelector('.mem-name').value.trim()}));
+const readMembers = () => [...document.querySelectorAll('#x-memberRows .mem-row')].map(r => ({no:r.querySelector('.mem-no').value.trim(), name:r.querySelector('.mem-name').value.trim(), role:(r.querySelector('.mem-role') || {value:''}).value.trim()}));
 /* from the saved list, or from an older free-text field such as "3번 김OO, 이OO" */
 function membersOf(ex){
-  if(Array.isArray(ex?.memberList)) return ex.memberList.map(m => ({no:String(m.no ?? ''), name:String(m.name ?? '')}));
+  if(Array.isArray(ex?.memberList)) return ex.memberList.map(m => ({no:String(m.no ?? ''), name:String(m.name ?? ''), role:String(m.role ?? '')}));
   return String(ex?.members || '').split(/[,，、\n]+/).map(t => t.trim()).filter(Boolean)
     .map(t => { const m = t.match(/^(\d+)\s*번?\s*(.*)$/); return m ? {no:m[1], name:m[2]} : {no:'', name:t}; });
 }
@@ -2677,8 +2681,8 @@ $('exForm').addEventListener('submit', async e => {
   const memRaw = readMembers().filter(m => m.no || m.name);
   if(memRaw.some(m => !m.no || !m.name)){ err('참여 학생은 번호와 이름을 함께 적어 주세요.'); return; }
   if(memRaw.some(m => !(+m.no >= 1 && +m.no <= 99))){ err('번호는 1 ~ 99 사이로 적어 주세요.'); return; }
-  const memberList = memRaw.map(m => ({no:Math.round(+m.no), name:str(m.name, 20)})).sort((a, b) => a.no - b.no);
-  const membersText = memberList.map(m => `${m.no}번 ${m.name}`).join(', ').slice(0, 300);
+  const memberList = memRaw.map(m => ({no:Math.round(+m.no), name:str(m.name, 20), role:str(m.role || '', 30)})).sort((a, b) => a.no - b.no);
+  const membersText = memberList.map(m => `${m.no}번 ${m.name}${m.role ? ` (${m.role})` : ''}`).join(', ').slice(0, 600);
   if(hasBadWords(title, theme, $('x-intent').value, membersText)){ err(BAD_MSG); return; }
   const prev = editingEx ? curEx() : null;
   const newPin = $('x-pin').value;
@@ -3053,7 +3057,7 @@ function downloadBlob(blob, name){
 }
 const safeName = s => String(s || '').replace(/[\\/:*?"<>|\n\r\t]+/g, ' ').trim().slice(0, 60) || '전시';
 const newKey = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const membersList = ex => membersOf(ex).filter(m => m.name || m.no).map(m => ({no:String(m.no || ''), name:m.name || ''}));
+const membersList = ex => membersOf(ex).filter(m => m.name || m.no).map(m => ({no:String(m.no || ''), name:m.name || '', role:m.role || ''}));
 const myCred = () => isAdmin ? creds.admin : (creds.pins[curId] || null);
 
 /* ---------- private data (feedback · scores) for the open exhibition ---------- */
@@ -3556,7 +3560,7 @@ function reportDocxChildren(r){
     P(`${ex.group || ''} 기획전`, {color:'8A6A2A'}),
     H(ex.title || '제목 없는 전시', D.HeadingLevel.TITLE),
     P(ex.theme || '', {bold:true, size:26}),
-    P('참여 학생: ' + (membersList(ex).map(m => `${m.no}번 ${m.name}`).join(', ') || '—')),
+    P('참여 학생: ' + (membersList(ex).map(m => `${m.no}번 ${m.name}${m.role ? ` (${m.role})` : ''}`).join(', ') || '—')),
     H('주제 의도', D.HeadingLevel.HEADING_1),
     ...String(ex.intent || '(아직 쓰지 않음)').split(/\n+/).map(t => P(t)),
     H(`출품 작품 (${r.works.length}점)`, D.HeadingLevel.HEADING_1),
@@ -3617,7 +3621,7 @@ async function collectPdf(btn){
     const paras = t => String(t || '').split(/\n+/).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join('');
     const items = (rubricDoc && rubricDoc.items) || [];
     const body = reports.map(r => `<section class="rep"><div class="g">${esc(r.ex.group || '')} 기획전</div><h1>${esc(r.ex.title || '제목 없는 전시')}</h1>
-      <div class="th">${esc(r.ex.theme || '')}</div><div class="m">참여 학생: ${esc(membersList(r.ex).map(m => `${m.no}번 ${m.name}`).join(', ') || '—')}</div>
+      <div class="th">${esc(r.ex.theme || '')}</div><div class="m">참여 학생: ${esc(membersList(r.ex).map(m => `${m.no}번 ${m.name}${m.role ? ` (${m.role})` : ''}`).join(', ') || '—')}</div>
       <h2>주제 의도</h2>${paras(r.ex.intent) || '<p class="m">(아직 쓰지 않음)</p>'}<h2>출품 작품 (${r.works.length}점)</h2>
       ${r.works.map((x, i) => `<div class="w"><h3>${i + 1}. ${esc(x.title || '제목 없음')}</h3>${safeImg(x.image) ? `<img src="${safeImg(x.image)}">` : ''}
         <div class="m">${esc([x.artist, x.year, x.period, x.medium, sizeText(x)].filter(Boolean).join(' · '))}</div>${paras(x.note)}${x.curator ? `<div class="m">큐레이터: ${esc(x.curator)}</div>` : ''}</div>`).join('')}
@@ -4138,7 +4142,7 @@ tData.workAuth = {};
 /* =====================================================================
    보고서 보기: 전시 하나를 한 편의 보고서처럼 (글쓴이 색 · 학생별 기여 · 시간 기록)
    ===================================================================== */
-const sortedMembers = ex => membersOf(ex).filter(m => /^\d+$/.test(String(m.no)) && m.name).sort((a, b) => a.no - b.no).map(m => ({no:String(+m.no), name:m.name}));
+const sortedMembers = ex => membersOf(ex).filter(m => /^\d+$/.test(String(m.no)) && m.name).sort((a, b) => a.no - b.no).map(m => ({no:String(+m.no), name:m.name, role:m.role || ''}));
 // characters per author for the chosen fields; pick(kind, field) decides which fields count
 function countBy(ex, pick){
   const out = {total:0, by:{}, works:{}};
@@ -4223,7 +4227,7 @@ function renderReport(){
   paper.append(el('h3', 'rp-h', '1. 전시 소개'));
   paper.append(rField('전시명', rText(ex, ex, 'title', color)));
   paper.append(rField('주제', rText(ex, ex, 'theme', color)));
-  const ml = el('p', 'rp-text'); ml.textContent = mem.length ? mem.map(m => `${m.no}번 ${m.name}`).join(', ') : (ex.members || '—');
+  const ml = el('p', 'rp-text'); ml.textContent = mem.length ? mem.map(m => `${m.no}번 ${m.name}${m.role ? ` (${m.role})` : ''}`).join(', ') : (ex.members || '—');
   paper.append(rField('참여 학생', ml));
   paper.append(rField('주제 의도', rText(ex, ex, 'intent', color)));
   const workCard = (w, i, cand) => {
@@ -4478,7 +4482,7 @@ function scorePanel(ex){
       const o = d.indiv[m.no] || (d.indiv[m.no] = {}); const cur = o[item.id] || (o[item.id] = {});
       const lab = el('span'); lab.append(whoChip(ex, m.no));
       const mine = works.filter(x => researcherOf(x) === m.no);
-      card.append(scoreRow(item, cur, lab, `글 ${allBy.by[m.no] || 0}자 · 해설 ${notesBy.by[m.no] || 0}자 · 조사 ${mine.length}점`));
+      card.append(scoreRow(item, cur, lab, `${m.role ? m.role + ' · ' : ''}글 ${allBy.by[m.no] || 0}자 · 해설 ${notesBy.by[m.no] || 0}자 · 조사 ${mine.length}점`));
     });
     box.append(card);
   });
