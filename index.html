@@ -650,7 +650,7 @@ mark.fb-mark.done{background:#d7ecd9}
 <div class="modal" id="exModal" hidden>
   <form class="sheet" id="exForm" novalidate>
     <h2 id="exFormTitle">새 전시 만들기</h2>
-    <div class="notice"><b class="notice-t">전시를 만들기 전에 꼭 지켜 주세요</b><ol><li><b>한 사람당 작품 2점 이상</b>을 조사해 올려요. 조사한 작품은 처음에 ‘후보 작품’으로 저장돼요.</li><li>AI를 활용해 조사해도 괜찮아요. 하지만 AI가 알려 준 내용은 틀릴 수 있으니, <b>책·미술관 누리집 같은 믿을 만한 자료로 한 번 더 확인</b>하고 출처를 적어 주세요.</li><li>모둠원이 <b>토의를 거쳐</b> 어떤 작품을 조사할지 정해요.</li><li>조사가 끝나면 <b>다시 토의해서</b>, 전시 주제에 가장 잘 어울리는 작품을 골라 ‘전시하기’로 전시장에 걸어요.</li></ol></div>
+    <div class="notice"><b class="notice-t">전시를 만들기 전에 꼭 지켜 주세요</b><ol><li><b>한 사람당 작품 2점 이상</b>을 조사해 올려요. 조사한 작품은 처음에 ‘후보 작품’으로 저장돼요.</li><li>AI를 활용해 조사해도 괜찮아요. 하지만 AI가 알려 준 내용은 틀릴 수 있으니, <b>책·미술관 누리집 같은 믿을 만한 자료로 한 번 더 확인</b>하고 출처를 적어 주세요. 출처에는 조사한 책 이름이나 인터넷 링크를 적어요. <b>나무위키·위키백과(위키피디아) 같은 위키 사이트는 출처로 쓸 수 없어요.</b></li><li>모둠원이 <b>토의를 거쳐</b> 어떤 작품을 조사할지 정해요.</li><li>조사가 끝나면 <b>다시 토의해서</b>, 전시 주제에 가장 잘 어울리는 작품을 골라 ‘전시하기’로 전시장에 걸어요.</li></ol></div>
     <div class="guide">
       <b>전시명 · 주제 · 주제 의도는 하나의 이야기로 이어져야 해요.</b>
       <ol>
@@ -720,7 +720,7 @@ mark.fb-mark.done{background:#d7ecd9}
       <div class="field"><label for="f-hcm">작품 크기 (cm)</label><div class="size-row"><input id="f-hcm" type="number" min="1" max="2000" step="0.1" inputmode="decimal" placeholder="세로" aria-label="세로 (cm)"><span aria-hidden="true">×</span><input id="f-wcm" type="number" min="1" max="2000" step="0.1" inputmode="decimal" placeholder="가로" aria-label="가로 (cm)"></div><small>세로 × 가로. 이 크기 그대로 전시장에 걸립니다.</small></div>
     </div>
     <div class="field"><label for="f-note">작품 해설</label><textarea id="f-note" maxlength="1200" placeholder="이 작품이 전시 주제와 어떻게 이어지는지, 눈여겨볼 점을 적어 주세요."></textarea></div>
-    <div class="field"><label for="f-source">출처 (자료를 찾은 곳)</label><textarea id="f-source" data-allow-paste rows="2" maxlength="1000" placeholder="예: https://www.metmuseum.org/art/... &#10;또는 책 『서양미술사』, 곰브리치, 123쪽"></textarea><small>링크는 복사해서 붙여 넣을 수 있어요. 여러 개면 줄을 바꿔 적어 주세요. AI로 찾은 내용은 다른 자료로 확인한 출처를 적어 주세요.</small></div>
+    <div class="field"><label for="f-source">출처 (자료를 찾은 곳)</label><textarea id="f-source" data-allow-paste rows="2" maxlength="1000" placeholder="예: https://www.metmuseum.org/art/... &#10;또는 책 『서양미술사』, 곰브리치, 123쪽"></textarea><small>조사한 책 이름이나 인터넷 링크를 적어요. 링크는 복사해서 붙여 넣을 수 있고, 여러 개면 줄을 바꿔 적어 주세요. <b>나무위키·위키백과(위키피디아) 같은 위키 사이트는 출처로 쓸 수 없어요.</b> 미술관·박물관 누리집, 책, 신문 기사 같은 자료를 써 주세요.</small></div>
     <div class="field"><label for="f-curator">큐레이터 (학생 이름)</label><input id="f-curator" maxlength="40" placeholder="예: 김OO"></div>
     <p class="draft-note" id="workDraft" hidden></p>
     <p class="err" id="formErr" hidden></p>
@@ -2646,10 +2646,12 @@ function hasBadWords(...texts){
 const BAD_MSG = '바르지 않은 말(욕설·비속어)이 들어 있어 저장할 수 없어요. 고쳐서 다시 저장해 주세요.';
 
 /* participating students: one row per student, number + name */
-const NOTICE_HTML = '<div class="notice"><b class="notice-t">전시를 만들기 전에 꼭 지켜 주세요</b><ol><li><b>한 사람당 작품 2점 이상</b>을 조사해 올려요. 조사한 작품은 처음에 ‘후보 작품’으로 저장돼요.</li><li>AI를 활용해 조사해도 괜찮아요. 하지만 AI가 알려 준 내용은 틀릴 수 있으니, <b>책·미술관 누리집 같은 믿을 만한 자료로 한 번 더 확인</b>하고 출처를 적어 주세요.</li><li>모둠원이 <b>토의를 거쳐</b> 어떤 작품을 조사할지 정해요.</li><li>조사가 끝나면 <b>다시 토의해서</b>, 전시 주제에 가장 잘 어울리는 작품을 골라 ‘전시하기’로 전시장에 걸어요.</li></ol></div>';
+const NOTICE_HTML = '<div class="notice"><b class="notice-t">전시를 만들기 전에 꼭 지켜 주세요</b><ol><li><b>한 사람당 작품 2점 이상</b>을 조사해 올려요. 조사한 작품은 처음에 ‘후보 작품’으로 저장돼요.</li><li>AI를 활용해 조사해도 괜찮아요. 하지만 AI가 알려 준 내용은 틀릴 수 있으니, <b>책·미술관 누리집 같은 믿을 만한 자료로 한 번 더 확인</b>하고 출처를 적어 주세요. 출처에는 조사한 책 이름이나 인터넷 링크를 적어요. <b>나무위키·위키백과(위키피디아) 같은 위키 사이트는 출처로 쓸 수 없어요.</b></li><li>모둠원이 <b>토의를 거쳐</b> 어떤 작품을 조사할지 정해요.</li><li>조사가 끝나면 <b>다시 토의해서</b>, 전시 주제에 가장 잘 어울리는 작품을 골라 ‘전시하기’로 전시장에 걸어요.</li></ol></div>';
 const MAX_MEMBERS = 12;
 /* roles: several per student, picked from the list or typed; kept as "역할1 · 역할2" */
 const ROLE_SEP = ' · ';
+const WIKI_RE = /(namu\.wiki|wikipedia\.org|wikiwand\.com|wikimedia\.org|나무\s*위키|위키\s*백과|위키\s*[피디]+아)/i;
+const WIKI_MSG = '나무위키·위키백과(위키피디아) 같은 위키 사이트는 출처로 쓸 수 없어요. 미술관·박물관 누리집, 책, 신문 기사 같은 자료로 바꿔 주세요.';
 /* 출처: links become clickable, anything else stays plain text */
 function sourceFrag(text){
   const frag = document.createDocumentFragment();
@@ -2913,6 +2915,7 @@ $('form').addEventListener('submit', async e => {
   if(hcm != null && !(hcm >= 1 && hcm <= 2000 && wcm >= 1 && wcm <= 2000)){ formErr('작품 크기는 1 ~ 2000 cm 사이로 적어 주세요.'); return; }
   if(!pendingImage && !existing){ formErr('작품 이미지를 골라 주세요.'); return; }
   const curator = $('f-curator').value.trim();
+  if(WIKI_RE.test($('f-source').value)){ formErr(WIKI_MSG); $('f-source').focus(); return; }
   if(hasBadWords(title, artist, $('f-year').value, $('f-period').value, $('f-medium').value, $('f-note').value, curator)){ formErr(BAD_MSG); return; }
   try{ localStorage.setItem('curatorName', curator); }catch(_){}
   const now = Date.now(), ord = $('f-order').value.trim();
@@ -4317,7 +4320,7 @@ function renderReport(){
     const sz = el('span'); sz.append(el('b', null, '크기 '), document.createTextNode(Number.isFinite(w.hcm) && Number.isFinite(w.wcm) ? `${w.hcm} × ${w.wcm} cm` : '—')); meta.append(sz);
     body.append(meta);
     body.append(rField('작품 해설', rText(ex, w, 'note', color)));
-    { const sp = el('p', 'rp-text'); if(String(w.source || '').trim()) sp.append(sourceFrag(w.source)); else { sp.textContent = '출처를 아직 적지 않았어요.'; sp.classList.add('empty', 'warn'); } body.append(rField('출처', sp)); }
+    { const sp = el('p', 'rp-text'); if(String(w.source || '').trim()) sp.append(sourceFrag(w.source)); else { sp.textContent = '출처를 아직 적지 않았어요.'; sp.classList.add('empty', 'warn'); } const fld = rField('출처', sp); if(WIKI_RE.test(w.source || '')) fld.append(el('p', 'rp-text warn', '위키 사이트가 들어 있어요. 다른 자료로 바꿔야 해요.')); body.append(fld); }
     const byNote = Object.entries(notes.works).map(([who, o]) => [who, o[w.id] || 0]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
     if(byNote.length){
       const c = el('div', 'rp-contrib');
@@ -4450,7 +4453,7 @@ async function setShown(w, on){
       c.append(th, el('span', 'no', '후보'), el('span', 't', w.title || '제목 없음'), el('span', 'a', [w.artist, w.year].filter(Boolean).join(', ')));
       const r = researcherOf(w); if(r) c.append(whoChip(ex, r, '조사 · '));
       if(w.note) c.append(el('span', 'a cand-note', w.note.length > 70 ? w.note.slice(0, 70) + '…' : w.note));
-      c.append(el('span', 'src-badge' + (String(w.source || '').trim() ? ' ok' : ''), String(w.source || '').trim() ? '출처 있음' : '출처 없음'));
+      { const has = String(w.source || '').trim(), wk = WIKI_RE.test(w.source || ''); c.append(el('span', 'src-badge' + (has && !wk ? ' ok' : ''), wk ? '위키 출처 · 바꿔 주세요' : has ? '출처 있음' : '출처 없음')); }
       if(!readOnly){
         const row = el('div', 'row');
         const sh = el('button', 'btn sm primary', '전시하기'); sh.onclick = () => setShown(w, true);
