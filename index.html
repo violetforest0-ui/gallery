@@ -84,7 +84,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media (max-width:820px){.intro{grid-template-columns:1fr}}
 .intro article{display:flex;flex-direction:column;gap:14px}
 .intro article h2{font-size:26px}
-.intro .intent{white-space:pre-wrap;font-size:16px;line-height:1.85;max-width:65ch;margin:0}
+.intro .intent{white-space:pre-wrap;font-size:clamp(18px,2.1vw,21px);line-height:1.9;max-width:60ch;margin:6px 0 4px;word-break:keep-all;overflow-wrap:anywhere;color:var(--ink)}
+.intro .intent.empty{font-size:16px;color:var(--muted)}
+.intro .eyebrow + .intent{margin-top:10px}
 .intro .empty{color:var(--muted);margin:0}
 .facts-box{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
 .facts-box dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14px}
@@ -2431,7 +2433,6 @@ function renderIntro(){
   const acts = $('introActions'); acts.replaceChildren();
   if(!readOnly){ const b = el('button', 'btn', '소개 고쳐 쓰기'); b.onclick = () => openExForm(ex); acts.append(b); }
   const go = el('button', 'btn primary', '전시장 둘러보기 →'); go.onclick = () => setTab('hall'); acts.append(go);
-  let nt = $('introNotice'); if(!nt){ nt = el('div'); nt.id = 'introNotice'; acts.after(nt); nt.innerHTML = NOTICE_HTML; }
   const sz = SIZES[ex.size] || SIZES.m, col = colorOf(ex.wallColor);
   const dl = $('introFacts'); dl.replaceChildren();
   const add = (k, v) => { dl.append(el('dt', null, k)); const dd = el('dd'); if(v instanceof Node) dd.append(v); else dd.textContent = v; dl.append(dd); };
