@@ -2527,7 +2527,7 @@ function renderLobby(){
     const band = el('div', 'band'); band.style.background = col.hex; band.style.color = isLight(col.hex) ? '#1c2220' : '#f4f2ec';
     band.append(el('span', 'g', `${ex.group || ''} 기획전`), el('h3', null, ex.title || '제목 없는 전시'));
     const body = el('div', 'body');
-    body.append(el('span', 'theme', ex.theme || ''), el('span', 'facts', `${sz.W} × ${sz.D} m${ex.members ? ' · ' + ex.members : ''}`));
+    body.append(el('span', 'theme', ex.theme || ''), el('span', 'facts', ex.members ? '참여 학생 · ' + ex.members : ''));
     c.append(band, body);
     c.onclick = () => { location.hash = 'ex-' + ex.id; };
     grid.append(c);
