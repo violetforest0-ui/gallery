@@ -227,7 +227,15 @@ textarea{min-height:110px;resize:vertical}
 .mem-row{display:flex;align-items:center;gap:6px}
 .mem-row .mem-no{width:72px;flex:none}
 .mem-row .mem-name{flex:1 1 90px;min-width:0}
-.mem-row .mem-role{flex:2 1 160px;min-width:0}
+.mem-roles{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-left:78px}
+@media (max-width:560px){.mem-roles{padding-left:0}}
+.role-chips{display:contents}
+.role-chip{display:inline-flex;align-items:center;gap:2px;background:color-mix(in srgb, var(--accent) 12%, transparent);color:var(--accent);font-size:13px;font-weight:600;border-radius:999px;padding:3px 4px 3px 10px}
+.role-x{border:0;background:none;color:inherit;font-size:15px;line-height:1;cursor:pointer;padding:0 5px;border-radius:999px}
+.role-x:hover{background:color-mix(in srgb, var(--accent) 20%, transparent)}
+.role-add{width:auto;max-width:100%;font-size:13px;padding:4px 8px}
+.role-custom{width:160px;font-size:13px;padding:4px 8px}
+.mem-list{display:flex;flex-direction:column;gap:10px}
 .mem-row{flex-wrap:wrap}
 .mem-row span{font-size:14px;flex:none}
 .mem-row .btn{flex:none;white-space:nowrap}
@@ -2623,14 +2631,49 @@ const BAD_MSG = '바르지 않은 말(욕설·비속어)이 들어 있어 저장
 
 /* participating students: one row per student, number + name */
 const MAX_MEMBERS = 12;
+/* roles: several per student, picked from the list or typed; kept as "역할1 · 역할2" */
+const ROLE_SEP = ' · ';
+function roleBox(role){
+  const box = el('div', 'mem-roles');
+  const hid = el('input'); hid.type = 'hidden'; hid.className = 'mem-role'; hid.value = role ?? '';
+  const chips = el('div', 'role-chips');
+  const sel = el('select', 'role-add'); sel.setAttribute('aria-label', '역할 추가');
+  const custom = el('input', 'role-custom'); custom.maxLength = 30; custom.placeholder = '역할 직접 쓰기'; custom.hidden = true; custom.setAttribute('aria-label', '역할 직접 쓰기');
+  const ok = el('button', 'btn sm', '추가'); ok.type = 'button'; ok.hidden = true;
+  const list = () => hid.value.split(ROLE_SEP).map(s => s.trim()).filter(Boolean);
+  const set = arr => { hid.value = [...new Set(arr)].join(ROLE_SEP).slice(0, 120); paint(); queueDraft('ex'); };
+  const paint = () => {
+    chips.replaceChildren();
+    list().forEach(r => {
+      const c = el('span', 'role-chip', r);
+      const x = el('button', 'role-x', '×'); x.type = 'button'; x.setAttribute('aria-label', r + ' 빼기');
+      x.onclick = () => set(list().filter(v => v !== r));
+      c.append(x); chips.append(c);
+    });
+    sel.replaceChildren();
+    const o0 = document.createElement('option'); o0.value = ''; o0.textContent = list().length ? '+ 역할 더하기' : '+ 역할 고르기'; sel.append(o0);
+    [...document.querySelectorAll('#roleOpts option')].map(o => o.value).filter(v => !list().includes(v)).forEach(v => { const o = document.createElement('option'); o.value = v; o.textContent = v; sel.append(o); });
+    const oc = document.createElement('option'); oc.value = '__custom'; oc.textContent = '직접 쓰기…'; sel.append(oc);
+    sel.value = '';
+  };
+  sel.onchange = () => {
+    if(sel.value === '__custom'){ custom.hidden = ok.hidden = false; custom.focus(); sel.value = ''; return; }
+    if(sel.value) set([...list(), sel.value]);
+  };
+  const addCustom = () => { const v = custom.value.trim(); if(!v) return; if(hasBadWords(v)){ toast(BAD_MSG); return; } custom.value = ''; custom.hidden = ok.hidden = true; set([...list(), v]); };
+  ok.onclick = addCustom;
+  custom.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); addCustom(); } };
+  box.append(hid, chips, sel, custom, ok); paint();
+  return box;
+}
 function memberRow(no, name, role){
   const r = el('div', 'mem-row');
   const n = el('input'); n.type = 'number'; n.min = 1; n.max = 99; n.className = 'numin mem-no'; n.placeholder = '번호'; n.value = no ?? ''; n.setAttribute('aria-label', '번호');
   const t = el('input'); t.className = 'mem-name'; t.maxLength = 20; t.placeholder = '이름'; t.value = name ?? ''; t.setAttribute('aria-label', '이름');
-  const ro = el('input'); ro.className = 'mem-role'; ro.maxLength = 30; ro.placeholder = '역할 (눌러서 고르거나 직접 쓰기)'; ro.value = role ?? ''; ro.setAttribute('list', 'roleOpts'); ro.setAttribute('aria-label', '역할');
+  const ro = roleBox(role);
   const x = el('button', 'btn sm', '삭제'); x.type = 'button';
   x.onclick = () => { r.remove(); if(!$('x-memberRows').children.length) $('x-memberRows').append(memberRow()); syncMemberAdd(); queueDraft('ex'); };
-  r.append(n, el('span', null, '번'), t, ro, x); return r;
+  r.append(n, el('span', null, '번'), t, x, ro); return r;
 }
 function syncMemberAdd(){ $('x-memberAdd').hidden = $('x-memberRows').children.length >= MAX_MEMBERS; }
 function setMembers(list){
@@ -2681,7 +2724,7 @@ $('exForm').addEventListener('submit', async e => {
   const memRaw = readMembers().filter(m => m.no || m.name);
   if(memRaw.some(m => !m.no || !m.name)){ err('참여 학생은 번호와 이름을 함께 적어 주세요.'); return; }
   if(memRaw.some(m => !(+m.no >= 1 && +m.no <= 99))){ err('번호는 1 ~ 99 사이로 적어 주세요.'); return; }
-  const memberList = memRaw.map(m => ({no:Math.round(+m.no), name:str(m.name, 20), role:str(m.role || '', 30)})).sort((a, b) => a.no - b.no);
+  const memberList = memRaw.map(m => ({no:Math.round(+m.no), name:str(m.name, 20), role:str(m.role || '', 120)})).sort((a, b) => a.no - b.no);
   const membersText = memberList.map(m => `${m.no}번 ${m.name}${m.role ? ` (${m.role})` : ''}`).join(', ').slice(0, 600);
   if(hasBadWords(title, theme, $('x-intent').value, membersText)){ err(BAD_MSG); return; }
   const prev = editingEx ? curEx() : null;
